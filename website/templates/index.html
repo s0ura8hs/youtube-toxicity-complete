@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="intro">
-  <p class="eyebrow enter" style="--i:0">YouTube comment toxicity</p>
   <h1 class="enter" style="--i:1">Score every comment on a YouTube video</h1>
   <p class="lede enter" style="--i:2">Three models we trained ourselves read each public comment for six kinds of toxicity, in English, Hindi and Hinglish</p>
 </section>
@@ -47,12 +46,7 @@
   </div>
 </form>
 
-<dl class="models-strip enter" style="--i:4">
-  <div><dt>TF-IDF + logistic regression</dt><dd>0.633</dd><small>test macro-F1</small></div>
-  <div><dt>CNN</dt><dd>0.576</dd><small>test macro-F1</small></div>
-  <div><dt>BiLSTM + attention</dt><dd>0.574</dd><small>test macro-F1</small></div>
-</dl>
-<p class="models-note enter" style="--i:5">Up to 5,000 comments a run, with one CSV per model and an HTML report</p>
+<p class="models-note enter" style="--i:4">You can check up to 5,000 comments at once. When it finishes, you can download the flagged comments as a spreadsheet or a short report.</p>
 
 <script>
 // Async button: disable at once against double submits, show the
