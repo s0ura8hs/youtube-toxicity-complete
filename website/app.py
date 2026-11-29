@@ -16,6 +16,7 @@ Run (Windows PowerShell — see website/README.md):
 import copy
 import csv
 import io
+import json
 import os
 import sys
 import threading
@@ -32,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetcher import extract_video_id, fetch_comments  # noqa: E402
 from models.emoji_guard import review_flags  # noqa: E402
 from report import MODEL_DISPLAY, MODEL_KEYS, save_report  # noqa: E402
-from src.predict import LABEL_COLS, OwnModelScorer  # noqa: E402
+from src.predict import LABEL_COLS, OwnModelScorer, load_thresholds  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -48,6 +49,39 @@ JOBS = {}
 # The 3 scorers, loaded once, shared by all jobs.
 SCORERS = {}
 SCORERS_LOCK = threading.Lock()
+
+
+def save_job(job):
+    """Write a finished job to disk, so a server restart does not lose it.
+
+    Jobs live in memory while they run. Once one finishes, its results
+    (rows, summaries, file paths) are also saved as job.json in its own
+    folder, so the results page and every download keep working after
+    the server restarts (a redeploy, or the host recycling the app).
+    """
+    keep = {k: v for k, v in job.items() if k != "csv_paths" and k != "report_path"}
+    keep["csv_paths"] = {k: str(v) for k, v in (job.get("csv_paths") or {}).items()}
+    keep["report_path"] = str(job["report_path"]) if job.get("report_path") else None
+    job_dir = DATA_DIR / job["id"]
+    job_dir.mkdir(parents=True, exist_ok=True)
+    with open(job_dir / "job.json", "w", encoding="utf-8") as f:
+        json.dump(keep, f)
+
+
+def load_job(job_id):
+    """The job from memory, or from disk if the server restarted since."""
+    job = JOBS.get(job_id)
+    if job:
+        return job
+    if not job_id.isalnum():
+        return None
+    path = DATA_DIR / job_id / "job.json"
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        job = json.load(f)
+    JOBS[job_id] = job
+    return job
 
 
 def get_scorers():
@@ -216,6 +250,10 @@ def run_job(job_id, url, max_comments, use_guard=True):
         job["stage"] = "Done"
         job["percent"] = 100
         job["done"] = True
+        try:
+            save_job(job)
+        except Exception:
+            pass  # the in-memory job still works; only restarts lose it
     except Exception as e:
         job["stage"] = "Error"
         job["error"] = str(e)
@@ -261,7 +299,7 @@ def analyse():
 
 @app.route("/progress/<job_id>")
 def progress(job_id):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job:
         return redirect(url_for("index"))
     return render_template("progress.html", job=job)
@@ -269,7 +307,7 @@ def progress(job_id):
 
 @app.route("/api/progress/<job_id>")
 def api_progress(job_id):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job:
         return jsonify({"error": "unknown job"}), 404
     return jsonify({"stage": job["stage"], "percent": job["percent"],
@@ -278,7 +316,7 @@ def api_progress(job_id):
 
 @app.route("/results/<job_id>")
 def results(job_id):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job:
         return redirect(url_for("index"))
     if not job["done"]:
@@ -287,13 +325,15 @@ def results(job_id):
         return render_template("index.html", error=job["error"],
                                url=job["url"],
                                max_comments=job["max_comments"])
-    return render_template("results.html", job=job,
+    # Each model's toxic cut-off, so the page can explain its scores
+    cutoffs = {key: load_thresholds(key)[0] for key in MODEL_KEYS}
+    return render_template("results.html", job=job, cutoffs=cutoffs,
                            models=MODEL_KEYS, display=MODEL_DISPLAY)
 
 
 @app.route("/download/<job_id>/<model>.csv")
 def download_csv(job_id, model):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job or model not in MODEL_KEYS:
         return redirect(url_for("index"))
     path = job["csv_paths"].get(model)
@@ -306,7 +346,7 @@ def download_csv(job_id, model):
 
 @app.route("/download/<job_id>/all.zip")
 def download_all(job_id):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job:
         return redirect(url_for("index"))
     buf = io.BytesIO()
@@ -323,7 +363,7 @@ def download_all(job_id):
 
 @app.route("/report/<job_id>")
 def download_report(job_id):
-    job = JOBS.get(job_id)
+    job = load_job(job_id)
     if not job or not job.get("report_path"):
         return redirect(url_for("index"))
     return send_file(job["report_path"], as_attachment=True,

@@ -334,6 +334,22 @@ main { padding: 24px 0 80px; }
 .verdicts-m { display: contents; }
 .empty { padding: 48px 20px; text-align: center; color: var(--ink-3); font-size: 14px; }
 
+/* Plain-language additions on the results page */
+.metric-value .of { font-size: 18px; color: var(--ink-3); font-weight: 400; letter-spacing: 0; }
+.dl-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--accent-ink); }
+.how { margin-top: 40px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-1);
+       padding: 20px 24px; font-size: 14px; color: var(--ink-2); }
+.how h2 { font-size: 15px; font-weight: 500; color: var(--ink); margin: 0 0 8px; }
+.how p { margin: 0; line-height: 1.7; }
+.how .pill { vertical-align: 1px; }
+.flag-count { margin-left: auto; font-size: 12px; color: var(--bad); white-space: nowrap; }
+.score-line { position: relative; overflow: visible; }
+.score-line > span { border-radius: 2px; }
+.score-line::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px;
+                     left: calc(var(--cut, 0.5) * 100% - 1px); background: var(--ink); opacity: 0.55; }
+.tags-note { font-size: 12px; color: var(--ink-3); }
+.score { min-width: 36px; }
+
 /* ---------- Entrance: once, on first paint ---------- */
 .enter { animation: rise var(--t-enter) var(--ease-out) both;
          animation-delay: calc(var(--i, 0) * var(--stagger)); }
@@ -343,7 +359,7 @@ main { padding: 24px 0 80px; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 900px) {
-  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .agree { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {

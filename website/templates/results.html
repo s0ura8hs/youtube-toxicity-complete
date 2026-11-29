@@ -33,9 +33,9 @@
 
 <section class="metrics" aria-label="Summary">
   <div class="metric agree enter" style="--i:2">
-    <div class="metric-label">Flagged by at least one model</div>
-    <div class="metric-value">{{ "{:,}".format(ns.flagged) }}</div>
-    <div class="metric-sub">{{ "%.1f"|format(100.0 * ns.flagged / total if total else 0) }}% of comments</div>
+    <div class="metric-label">Comments flagged as toxic</div>
+    <div class="metric-value">{{ "{:,}".format(ns.flagged) }} <span class="of">of {{ "{:,}".format(total) }}</span></div>
+    <div class="metric-sub">flagged by at least one of the three models</div>
     <div class="metric-bar">
       <div class="agree-bar grow" style="transform-origin:left" role="img"
            aria-label="{{ ns.a3 }} flagged by all three models, {{ ns.a2 }} by two, {{ ns.a1 }} by one, {{ ns.a0 }} by none">
@@ -45,27 +45,24 @@
         <span class="a0" style="--n:{{ ns.a0 }};"></span>
       </div>
       <div class="agree-key">
-        <span><i class="a3"></i>All 3 <b>{{ ns.a3 }}</b></span>
-        <span><i class="a2"></i>2 of 3 <b>{{ ns.a2 }}</b></span>
-        <span><i class="a1"></i>1 of 3 <b>{{ ns.a1 }}</b></span>
-        <span><i class="a0"></i>None <b>{{ ns.a0 }}</b></span>
+        <span><i class="a3"></i>All 3 models agree <b>{{ ns.a3 }}</b></span>
+        <span><i class="a2"></i>2 models <b>{{ ns.a2 }}</b></span>
+        <span><i class="a1"></i>1 model <b>{{ ns.a1 }}</b></span>
+        <span><i class="a0"></i>Not flagged <b>{{ ns.a0 }}</b></span>
       </div>
     </div>
   </div>
   {% for key in models %}
   {% set s = job.summaries[key] %}
   <div class="metric enter" style="--i:{{ loop.index + 2 }}">
-    <div class="metric-label">
-      <span>{{ display[key] }}</span>
-      <a class="dl" href="/download/{{ job.id }}/{{ key }}.csv" aria-label="Download {{ display[key] }} CSV" title="Toxic comments, CSV">
-        <svg class="icon"><use href="#i-download"/></svg>
-      </a>
-    </div>
+    <div class="metric-label"><span>{{ display[key] }}</span></div>
     <div class="metric-value">{{ "{:,}".format(s.toxic_count) }}</div>
-    <div class="metric-sub">toxic · average score {{ "%.2f"|format(s.avg_toxic_prob) }}</div>
+    <div class="metric-sub">comments flagged as toxic ({{ "%.0f"|format(s.toxic_rate) }}%)</div>
     <div class="metric-bar">
       <div class="bar"><div class="bar-fill grow" style="--v:{{ s.toxic_rate / 100 }}; --i:{{ loop.index }}"></div></div>
-      <div class="metric-sub mono" style="margin-top:8px">{{ "%.1f"|format(s.toxic_rate) }}%</div>
+      <a class="dl-link" href="/download/{{ job.id }}/{{ key }}.csv">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download its flagged comments
+      </a>
     </div>
   </div>
   {% endfor %}
@@ -109,6 +106,15 @@
 </section>
 {% endif %}
 
+<section class="how">
+  <h2>How to read the scores</h2>
+  <p>Each model gives every comment a toxicity score from 0% to 100%: how sure it is that the comment is toxic.
+  A model marks a comment <span class="pill pill-bad">Toxic</span> once the score reaches its cut-off:
+  {% for key in models %}{{ display[key] }} at {{ "%.0f"|format(cutoffs[key] * 100) }}%{{ ", " if not loop.last else "." }}{% endfor %}
+  The thin mark on each score bar shows that cut-off.
+  {% if job.use_guard %}<span class="pill pill-warn">Cleared</span> means the model flagged it, but only because of emoji like hearts or fire, so the emoji guard removed the flag.{% endif %}</p>
+</section>
+
 <div class="comments-head">
   <h2>Comments</h2>
   <div class="tools">
@@ -138,9 +144,7 @@
       <div class="row-who">
         <b>{{ r.username }}</b>
         {% if r.time %}<span class="mono">{{ r.time }}</span>{% endif %}
-        <span class="agree-dots" title="{{ n }} of 3 models flag this" aria-label="{{ n }} of 3 models flag this">
-          {% for key in models %}<i class="{{ 'on' if r.models[key].toxic }}"></i>{% endfor %}
-        </span>
+        {% if n %}<span class="flag-count">Flagged by {{ n }} of 3</span>{% endif %}
       </div>
       <div class="row-text">{{ r.text }}</div>
     </div>
@@ -149,18 +153,19 @@
     {% set m = r.models[key] %}
     <div class="verdict{% if m.toxic %} is-bad{% endif %}">
       <span class="verdict-name">{{ {"tfidf_lr": "TF-IDF", "cnn": "CNN", "bilstm": "BiLSTM"}[key] }}</span>
-      <div class="verdict-top">
-        <span class="score">{{ "%.2f"|format(m.toxic_prob) }}</span>
-        <span class="score-line"><span style="--v:{{ m.toxic_prob }}"></span></span>
-      </div>
       {% if m.guard_cleared %}
         <span class="pill pill-warn" title="{{ m.guard_reason }}">Cleared</span>
       {% elif m.toxic %}
         <span class="pill pill-bad">Toxic</span>
-        {% set extra = m.labels | reject('equalto', 'toxic') | list %}
-        {% if extra %}<span class="tags">{% for l in extra %}<span class="tag">{{ l.replace('_', ' ') }}</span>{% endfor %}</span>{% endif %}
       {% else %}
         <span class="pill pill-ok">Clean</span>
+      {% endif %}
+      <div class="verdict-top" title="Toxicity score {{ '%.0f'|format(m.toxic_prob * 100) }}%, cut-off {{ '%.0f'|format(cutoffs[key] * 100) }}%">
+        <span class="score">{{ "%.0f"|format(m.toxic_prob * 100) }}%</span>
+        <span class="score-line" style="--cut:{{ cutoffs[key] }}"><span style="--v:{{ m.toxic_prob }}"></span></span>
+      </div>
+      {% if m.toxic %}{% set extra = m.labels | reject('equalto', 'toxic') | list %}
+        {% if extra %}<span class="tags-note">also {{ extra | join(', ') | replace('_', ' ') }}</span>{% endif %}
       {% endif %}
     </div>
     {% endfor %}
