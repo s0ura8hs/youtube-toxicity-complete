@@ -1,0 +1,65 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+venv1/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Node.js dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+build/
+.next/
+out/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Python packaging
+*.egg-info/
+# Raw and processed datasets
+data/
+
+# Generated prediction files
+outputs/*.npy
+
+# Runtime-generated website data and reports
+website/data/
+website/reports/
+
+# Temporary files
+*.tmp

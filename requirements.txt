@@ -1,0 +1,27 @@
+# YouTube Comment Toxicity — English + Hindi/Hinglish + Emoji
+# Install in a fresh venv:  python -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Tested on Python 3.12, 2026-11-29. No torch / transformers needed for
+# preprocessing + combining — training is a later step.
+pandas>=2.0
+pyarrow>=15
+datasets>=2.20
+huggingface_hub>=0.25
+emoji>=2.14
+scikit-learn>=1.5
+requests>=2.32
+openpyxl>=3.1   # only for the optional RCID .xlsx file
+# Training (Step 2) — CPU-only torch. Install torch FIRST from the CPU
+# index, then the rest, exactly as below:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+torch>=2.0
+transformers>=4.40
+matplotlib>=3.8
+# Website (Step 3) — Flask app that scores YouTube comments. Installs
+# with the same requirements file; no extra steps.
+flask>=3.0
+yt-dlp>=2024.1
+# Hosting — production server for Render / Hugging Face Spaces / Docker.
+# Run it with 1 worker (jobs live in memory, so they must stay on one
+# worker):  gunicorn -w 1 --threads 4 --bind 0.0.0.0:$PORT app:app
+gunicorn>=21.0

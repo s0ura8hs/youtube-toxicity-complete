@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Paste a YouTube link.<br>Get every comment scored.</h1>
+  <p class="sub">No API key needed — comments are fetched from the public video page.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form action="/analyse" method="post" class="form">
+    <input type="url" name="url" placeholder="https://www.youtube.com/watch?v=…" required
+           value="{{ url or '' }}">
+    <div class="row">
+      <label>Max comments
+        <input type="number" name="max_comments" min="1" max="5000"
+               value="{{ max_comments or 200 }}">
+      </label>
+      <button type="submit">Analyse →</button>
+    </div>
+    <label class="check"><input type="checkbox" name="emoji_guard" checked>
+      Emoji guard — clear flags caused only by hype emoji (❤️ 🔥 👏).
+      Real threats are always kept.</label>
+  </form>
+  <p class="hint">Up to 5,000 comments · scored by all 3 models · CSVs + charts included</p>
+</section>
+<section class="models">
+  <div class="model"><strong>TF-IDF + LR</strong><span>test macro-F1 0.633</span></div>
+  <div class="model"><strong>CNN</strong><span>test macro-F1 0.576</span></div>
+  <div class="model"><strong>BiLSTM + Attention</strong><span>test macro-F1 0.574</span></div>
+</section>
+{% endblock %}

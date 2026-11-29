@@ -1,0 +1,118 @@
+{
+  "total_rows_before_dedup": 276629,
+  "total_rows_after_dedup": 276573,
+  "cross_dataset_duplicates_dropped": 56,
+  "hinglish_upgraded_rows": 958,
+  "train_rows": 218116,
+  "val_rows": 27264,
+  "test_rows": 31193,
+  "by_source": {
+    "jigsaw_2018": 223249,
+    "prism_hinglish": 29153,
+    "mc_hinglish": 8386,
+    "hasoc_hindi": 5952,
+    "hatemoji_build": 5905,
+    "hatemoji_check": 3928
+  },
+  "by_language": {
+    "english": 247097,
+    "hindi": 15572,
+    "hinglish": 13904
+  },
+  "by_script": {
+    "latin": 260355,
+    "devanagari": 12807,
+    "mixed": 2564,
+    "other": 847
+  },
+  "by_split": {
+    "train": 218116,
+    "test": 31193,
+    "val": 27264
+  },
+  "by_split_and_language": {
+    "test|english": 28245,
+    "test|hindi": 1558,
+    "test|hinglish": 1390,
+    "train|english": 194536,
+    "train|hindi": 12457,
+    "train|hinglish": 11123,
+    "val|english": 24316,
+    "val|hindi": 1557,
+    "val|hinglish": 1391
+  },
+  "label_counts_all": {
+    "toxic": {
+      "0": 226436,
+      "1": 50137
+    },
+    "severe_toxic": {
+      "-1": 48744,
+      "0": 225870,
+      "1": 1959
+    },
+    "obscene": {
+      "-1": 46195,
+      "0": 215712,
+      "1": 14666
+    },
+    "threat": {
+      "-1": 48744,
+      "0": 227143,
+      "1": 686
+    },
+    "insult": {
+      "-1": 44183,
+      "0": 216547,
+      "1": 15843
+    },
+    "identity_hate": {
+      "-1": 44647,
+      "0": 225717,
+      "1": 6209
+    }
+  },
+  "label_counts_train": {
+    "toxic": {
+      "0": 180119,
+      "1": 37997
+    },
+    "severe_toxic": {
+      "-1": 35808,
+      "0": 180716,
+      "1": 1592
+    },
+    "obscene": {
+      "-1": 33729,
+      "0": 172577,
+      "1": 11810
+    },
+    "threat": {
+      "-1": 35808,
+      "0": 181749,
+      "1": 559
+    },
+    "insult": {
+      "-1": 32126,
+      "0": 173304,
+      "1": 12686
+    },
+    "identity_hate": {
+      "-1": 32569,
+      "0": 180628,
+      "1": 4919
+    }
+  },
+  "rows_with_emoji": 10234,
+  "total_emoji": 19155,
+  "rows_with_emoji_by_language": {
+    "english": 10225,
+    "hindi": 6,
+    "hinglish": 3
+  },
+  "notes": [
+    "-1 = 'this source never labelled this column'. Mask -1 in training loss; do NOT treat as 0.",
+    "HatemojiCheck rows are forced to test (is_hatemoji_check=1).",
+    "Hinglish upgrade is a word-list heuristic; count is reported above."
+  ]
+}

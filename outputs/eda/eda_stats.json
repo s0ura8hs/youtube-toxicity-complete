@@ -1,0 +1,445 @@
+{
+  "n_rows": 276573,
+  "label_counts": {
+    "toxic": {
+      "1": 50137,
+      "0": 226436,
+      "-1": 0
+    },
+    "severe_toxic": {
+      "1": 1959,
+      "0": 225870,
+      "-1": 48744
+    },
+    "obscene": {
+      "1": 14666,
+      "0": 215712,
+      "-1": 46195
+    },
+    "threat": {
+      "1": 686,
+      "0": 227143,
+      "-1": 48744
+    },
+    "insult": {
+      "1": 15843,
+      "0": 216547,
+      "-1": 44183
+    },
+    "identity_hate": {
+      "1": 6209,
+      "0": 225717,
+      "-1": 44647
+    }
+  },
+  "language_counts": {
+    "english": 247097,
+    "hindi": 15572,
+    "hinglish": 13904
+  },
+  "toxic_rate_by_language_pct": {
+    "english": 13.89,
+    "hindi": 47.03,
+    "hinglish": 61.03
+  },
+  "rows_by_source": {
+    "jigsaw_2018": 223249,
+    "prism_hinglish": 29153,
+    "mc_hinglish": 8386,
+    "hasoc_hindi": 5952,
+    "hatemoji_build": 5905,
+    "hatemoji_check": 3928
+  },
+  "toxic_rate_by_source_pct": {
+    "jigsaw_2018": 9.56,
+    "prism_hinglish": 46.01,
+    "mc_hinglish": 79.9,
+    "hasoc_hindi": 51.38,
+    "hatemoji_build": 50.18,
+    "hatemoji_check": 67.54
+  },
+  "text_length": {
+    "n_words": {
+      "mean": 58.68,
+      "median": 30,
+      "p99": 515,
+      "max": 2321
+    },
+    "n_chars": {
+      "mean": 332.13,
+      "median": 160,
+      "p99": 3063,
+      "max": 6201
+    },
+    "median_words_by_language": {
+      "english": 32,
+      "hindi": 27,
+      "hinglish": 15
+    },
+    "mean_words_by_language": {
+      "english": 61.91,
+      "hindi": 33.94,
+      "hinglish": 28.97
+    }
+  },
+  "emoji": {
+    "rows_with_emoji": 10234,
+    "share_with_emoji_pct": 3.7,
+    "total_emoji": 19155,
+    "share_with_emoji_by_language_pct": {
+      "english": 4.14,
+      "hindi": 0.04,
+      "hinglish": 0.02
+    },
+    "top_15": [
+      {
+        "emoji": "♥",
+        "name": ":heart_suit:",
+        "count": 915
+      },
+      {
+        "emoji": "❤️",
+        "name": ":red_heart:",
+        "count": 727
+      },
+      {
+        "emoji": "👩",
+        "name": ":woman:",
+        "count": 333
+      },
+      {
+        "emoji": "♂️",
+        "name": ":male_sign:",
+        "count": 327
+      },
+      {
+        "emoji": "🌟",
+        "name": ":glowing_star:",
+        "count": 307
+      },
+      {
+        "emoji": "👨🏿",
+        "name": ":man_dark_skin_tone:",
+        "count": 303
+      },
+      {
+        "emoji": "♦",
+        "name": ":diamond_suit:",
+        "count": 270
+      },
+      {
+        "emoji": "🤮",
+        "name": ":face_vomiting:",
+        "count": 270
+      },
+      {
+        "emoji": "♿",
+        "name": ":wheelchair_symbol:",
+        "count": 264
+      },
+      {
+        "emoji": "🔪",
+        "name": ":kitchen_knife:",
+        "count": 246
+      },
+      {
+        "emoji": "🌈",
+        "name": ":rainbow:",
+        "count": 240
+      },
+      {
+        "emoji": "😍",
+        "name": ":smiling_face_with_heart-eyes:",
+        "count": 239
+      },
+      {
+        "emoji": "💣",
+        "name": ":bomb:",
+        "count": 224
+      },
+      {
+        "emoji": "🤢",
+        "name": ":nauseated_face:",
+        "count": 215
+      },
+      {
+        "emoji": "👨",
+        "name": ":man:",
+        "count": 200
+      }
+    ],
+    "top_15_extracted_total": 17308,
+    "top_15_method": "Extracted from text_clean with the emoji library on rows with emoji_count > 0. The emoji_list column in the parquet is '[]' on all rows (never populated), so it could not be used.",
+    "emoji_list_column_issue": "emoji_list == '[]' on all 276,573 rows despite emoji_count > 0 on 10,234 rows. Stored emoji_count total is 19,155; the library extracted 17,308 because it counts multi-codepoint sequences as one emoji.",
+    "count_distribution": {
+      "0": 266339,
+      "1": 6324,
+      "2": 1882,
+      "3": 1015,
+      "4": 558,
+      "5+": 455
+    }
+  },
+  "cooccurrence_among_toxic": {
+    "n_toxic_rows": 50137,
+    "other_labels": {
+      "severe_toxic": {
+        "n_known": 21349,
+        "n_both_1": 1959,
+        "share_pct": 9.18
+      },
+      "obscene": {
+        "n_known": 23898,
+        "n_both_1": 14079,
+        "share_pct": 58.91
+      },
+      "threat": {
+        "n_known": 21349,
+        "n_both_1": 652,
+        "share_pct": 3.05
+      },
+      "insult": {
+        "n_known": 25910,
+        "n_both_1": 15225,
+        "share_pct": 58.76
+      },
+      "identity_hate": {
+        "n_known": 25446,
+        "n_both_1": 6087,
+        "share_pct": 23.92
+      }
+    }
+  },
+  "correlation": {
+    "n_rows_all_labels_known": 227829,
+    "pearson": {
+      "toxic": {
+        "toxic": 1.0,
+        "severe_toxic": 0.2896,
+        "obscene": 0.6977,
+        "threat": 0.1616,
+        "insult": 0.6669,
+        "identity_hate": 0.2817
+      },
+      "severe_toxic": {
+        "toxic": 0.2896,
+        "severe_toxic": 1.0,
+        "obscene": 0.3758,
+        "threat": 0.132,
+        "insult": 0.351,
+        "identity_hate": 0.2132
+      },
+      "obscene": {
+        "toxic": 0.6977,
+        "severe_toxic": 0.3758,
+        "obscene": 1.0,
+        "threat": 0.1433,
+        "insult": 0.7452,
+        "identity_hate": 0.2967
+      },
+      "threat": {
+        "toxic": 0.1616,
+        "severe_toxic": 0.132,
+        "obscene": 0.1433,
+        "threat": 1.0,
+        "insult": 0.1514,
+        "identity_hate": 0.1159
+      },
+      "insult": {
+        "toxic": 0.6669,
+        "severe_toxic": 0.351,
+        "obscene": 0.7452,
+        "threat": 0.1514,
+        "insult": 1.0,
+        "identity_hate": 0.3488
+      },
+      "identity_hate": {
+        "toxic": 0.2817,
+        "severe_toxic": 0.2132,
+        "obscene": 0.2967,
+        "threat": 0.1159,
+        "insult": 0.3488,
+        "identity_hate": 1.0
+      }
+    },
+    "spearman": {
+      "toxic": {
+        "toxic": 1.0,
+        "severe_toxic": 0.2896,
+        "obscene": 0.6977,
+        "threat": 0.1616,
+        "insult": 0.6669,
+        "identity_hate": 0.2817
+      },
+      "severe_toxic": {
+        "toxic": 0.2896,
+        "severe_toxic": 1.0,
+        "obscene": 0.3758,
+        "threat": 0.132,
+        "insult": 0.351,
+        "identity_hate": 0.2132
+      },
+      "obscene": {
+        "toxic": 0.6977,
+        "severe_toxic": 0.3758,
+        "obscene": 1.0,
+        "threat": 0.1433,
+        "insult": 0.7452,
+        "identity_hate": 0.2967
+      },
+      "threat": {
+        "toxic": 0.1616,
+        "severe_toxic": 0.132,
+        "obscene": 0.1433,
+        "threat": 1.0,
+        "insult": 0.1514,
+        "identity_hate": 0.1159
+      },
+      "insult": {
+        "toxic": 0.6669,
+        "severe_toxic": 0.351,
+        "obscene": 0.7452,
+        "threat": 0.1514,
+        "insult": 1.0,
+        "identity_hate": 0.3488
+      },
+      "identity_hate": {
+        "toxic": 0.2817,
+        "severe_toxic": 0.2132,
+        "obscene": 0.2967,
+        "threat": 0.1159,
+        "insult": 0.3488,
+        "identity_hate": 1.0
+      }
+    }
+  },
+  "numeric_corr_with_toxic": {
+    "n_chars": -0.1365,
+    "n_words": -0.1286,
+    "emoji_count": 0.0485
+  },
+  "top_words_toxic": [
+    {
+      "word": "fuck",
+      "count": 20462
+    },
+    {
+      "word": "nigger",
+      "count": 6511
+    },
+    {
+      "word": "fucking",
+      "count": 5626
+    },
+    {
+      "word": "shit",
+      "count": 5503
+    },
+    {
+      "word": "ass",
+      "count": 5225
+    },
+    {
+      "word": "hate",
+      "count": 4812
+    },
+    {
+      "word": "people",
+      "count": 4673
+    },
+    {
+      "word": "suck",
+      "count": 4648
+    },
+    {
+      "word": "wikipedia",
+      "count": 4539
+    },
+    {
+      "word": "bitch",
+      "count": 4214
+    },
+    {
+      "word": "gay",
+      "count": 4163
+    },
+    {
+      "word": "die",
+      "count": 3947
+    },
+    {
+      "word": "hai",
+      "count": 3872
+    },
+    {
+      "word": "faggot",
+      "count": 3714
+    },
+    {
+      "word": "re",
+      "count": 3485
+    }
+  ],
+  "top_words_nontoxic": [
+    {
+      "word": "article",
+      "count": 79602
+    },
+    {
+      "word": "page",
+      "count": 59526
+    },
+    {
+      "word": "wikipedia",
+      "count": 57272
+    },
+    {
+      "word": "talk",
+      "count": 43963
+    },
+    {
+      "word": "people",
+      "count": 24186
+    },
+    {
+      "word": "edit",
+      "count": 23387
+    },
+    {
+      "word": "use",
+      "count": 22676
+    },
+    {
+      "word": "articles",
+      "count": 22250
+    },
+    {
+      "word": "may",
+      "count": 20768
+    },
+    {
+      "word": "time",
+      "count": 20726
+    },
+    {
+      "word": "user",
+      "count": 19026
+    },
+    {
+      "word": "good",
+      "count": 16998
+    },
+    {
+      "word": "re",
+      "count": 16765
+    },
+    {
+      "word": "ve",
+      "count": 16417
+    },
+    {
+      "word": "information",
+      "count": 16098
+    }
+  ]
+}

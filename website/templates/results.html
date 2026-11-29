@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Results — Toxicity Analyser{% endblock %}
+{% block content %}
+<section class="video">
+  <h1>{{ job.video.title }}</h1>
+  <p class="sub">{{ job.video.uploader }} · <a href="{{ job.video.url }}">{{ job.video.url }}</a><br>
+  {{ job.summaries.tfidf_lr.total }} comments analysed</p>
+</section>
+
+<section class="cards">
+  {% for key in models %}
+  {% set s = job.summaries[key] %}
+  <div class="card">
+    <div class="card-name">{{ display[key] }}</div>
+    <div class="card-big">{{ s.toxic_count }}</div>
+    <div class="card-sub">toxic · {{ "%.1f"|format(s.toxic_rate) }}% of comments</div>
+    <div class="card-sub">avg toxic prob. {{ "%.2f"|format(s.avg_toxic_prob) }}</div>
+    <a class="btn small" href="/download/{{ job.id }}/{{ key }}.csv">↓ CSV — toxic only</a>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="actions">
+  <a class="btn" href="/download/{{ job.id }}/all.zip">↓ Download all CSVs (.zip)</a>
+  <a class="btn" href="/report/{{ job.id }}">↓ HTML report with charts</a>
+  <a class="btn ghost" href="/">Analyse another video</a>
+</div>
+
+{% if job.use_guard and job.guard_stats %}
+{% set cleared_total = job.guard_stats.tfidf_lr.cleared + job.guard_stats.cnn.cleared + job.guard_stats.bilstm.cleared %}
+<section class="guard">
+  <strong>Emoji guard on.</strong>
+  {% if cleared_total > 0 %}
+  Cleared {{ cleared_total }} flag{{ 's' if cleared_total != 1 else '' }} caused only by hype emoji —
+  TF-IDF {{ job.guard_stats.tfidf_lr.cleared }}, CNN {{ job.guard_stats.cnn.cleared }},
+  BiLSTM {{ job.guard_stats.bilstm.cleared }}.
+  The CSVs below contain only the comments that are still toxic.
+  <details><summary>See the cleared comments</summary>
+  <table class="tbl"><thead><tr><th>User</th><th>Time</th><th>Comment</th><th>Model</th><th>Was</th><th>Why cleared</th></tr></thead>
+  <tbody>
+  {% for r in job.rows %}
+    {% for key in models %}
+    {% set m = r.models[key] %}
+    {% if m.guard_cleared %}
+    <tr><td class="user">{{ r.username }}</td><td class="time">{{ r.time }}</td>
+      <td class="text">{{ r.text }}</td><td>{{ display[key] }}</td>
+      <td>{{ "%.2f"|format(m.toxic_prob) }}</td><td>{{ m.guard_reason }}</td></tr>
+    {% endif %}
+    {% endfor %}
+  {% endfor %}
+  </tbody></table></details>
+  {% else %}
+  No flags were caused only by emoji — nothing was cleared.
+  {% endif %}
+</section>
+{% elif not job.use_guard %}
+<section class="guard">
+  <strong>Emoji guard off.</strong> These are the raw model flags, including
+  ones caused only by hype emoji. Tick the guard on the home page to clean them.
+  The downloaded HTML report is still built from guard-cleaned comments.
+</section>
+{% endif %}
+
+<div class="filter">
+  <label><input type="checkbox" id="toxicOnly"> Show toxic comments only</label>
+</div>
+
+<table class="tbl">
+  <thead><tr>
+    <th>User</th><th>Time</th><th>Comment</th>
+    <th>TF-IDF + LR</th><th>CNN</th><th>BiLSTM</th>
+  </tr></thead>
+  <tbody>
+  {% for r in job.rows %}
+  <tr class="{% if r.models.tfidf_lr.toxic or r.models.cnn.toxic or r.models.bilstm.toxic %}is-toxic{% endif %}"
+      data-toxic="{{ 1 if (r.models.tfidf_lr.toxic or r.models.cnn.toxic or r.models.bilstm.toxic) else 0 }}">
+    <td class="user">{{ r.username }}</td>
+    <td class="time">{{ r.time }}</td>
+    <td class="text">{{ r.text }}</td>
+    {% for key in models %}
+    {% set m = r.models[key] %}
+    <td>
+      <span class="prob">{{ "%.2f"|format(m.toxic_prob) }}</span>
+      {% if m.guard_cleared %}
+      <span class="badge cleared">cleared</span>
+      <div class="labels">guard: {{ m.guard_reason }}</div>
+      {% else %}
+      <span class="badge {{ 'bad' if m.toxic else 'ok' }}">{{ 'toxic' if m.toxic else 'clean' }}</span>
+      {% endif %}
+      {% if m.labels %}<div class="labels">{{ m.labels|join(', ') }}</div>{% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<script>
+document.getElementById("toxicOnly").addEventListener("change", function (e) {
+  document.querySelectorAll("tbody tr").forEach(function (tr) {
+    tr.style.display = (e.target.checked && tr.dataset.toxic !== "1") ? "none" : "";
+  });
+});
+</script>
+{% endblock %}

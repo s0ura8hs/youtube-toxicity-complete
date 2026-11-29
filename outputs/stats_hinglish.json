@@ -1,0 +1,105 @@
+{
+  "dataset": "hinglish_combined",
+  "prism": {
+    "raw_file": 29550,
+    "dropped_profanity_list_words": 209,
+    "raw": 29341,
+    "empty": 1,
+    "dup": 165,
+    "label_counts": {
+      "toxic": {
+        "0": 15755,
+        "1": 13420
+      },
+      "severe_toxic": {
+        "-1": 29175
+      },
+      "obscene": {
+        "-1": 29175
+      },
+      "threat": {
+        "-1": 29175
+      },
+      "insult": {
+        "-1": 29175
+      },
+      "identity_hate": {
+        "-1": 29175
+      }
+    }
+  },
+  "mc_hinglish": {
+    "raw": 8400,
+    "empty": 1,
+    "dup": 12,
+    "label_counts": {
+      "toxic": {
+        "0": 1686,
+        "1": 6701
+      },
+      "severe_toxic": {
+        "-1": 6701,
+        "0": 1686
+      },
+      "obscene": {
+        "-1": 5600,
+        "0": 1686,
+        "1": 1101
+      },
+      "threat": {
+        "-1": 6701,
+        "0": 1686
+      },
+      "insult": {
+        "-1": 4457,
+        "0": 1686,
+        "1": 2244
+      },
+      "identity_hate": {
+        "-1": 3345,
+        "0": 1686,
+        "1": 3356
+      }
+    }
+  },
+  "hasoc_hindi": {
+    "raw_hindi": 5982,
+    "empty": 0,
+    "dup": 30,
+    "label_counts": {
+      "toxic": {
+        "0": 2894,
+        "1": 3058
+      },
+      "severe_toxic": {
+        "-1": 3058,
+        "0": 2894
+      },
+      "obscene": {
+        "-1": 1609,
+        "0": 2894,
+        "1": 1449
+      },
+      "threat": {
+        "-1": 3058,
+        "0": 2894
+      },
+      "insult": {
+        "-1": 741,
+        "0": 2894,
+        "1": 2317
+      },
+      "identity_hate": {
+        "-1": 2317,
+        "0": 2894,
+        "1": 741
+      }
+    }
+  },
+  "total_clean_rows": 43514,
+  "notes": [
+    "PRISM is flagged by Kaggle as synthetically generated — see README.",
+    "Label -1 = 'this source never labelled this column', NOT 0.",
+    "MC-Hinglish mapping and HASOC mapping are in the docstring above."
+  ]
+}

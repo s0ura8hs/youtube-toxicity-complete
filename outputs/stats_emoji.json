@@ -1,0 +1,62 @@
+{
+  "dataset": "hatemoji",
+  "language": "english",
+  "build_raw_rows": 5912,
+  "build_clean_rows": 5905,
+  "build_dropped_empty": 0,
+  "build_dropped_duplicates": 7,
+  "build_label_counts": {
+    "toxic": {
+      "0": 2942,
+      "1": 2963
+    },
+    "severe_toxic": {
+      "-1": 5905
+    },
+    "obscene": {
+      "-1": 5905
+    },
+    "threat": {
+      "-1": 5905
+    },
+    "insult": {
+      "-1": 5905
+    },
+    "identity_hate": {
+      "-1": 5905
+    }
+  },
+  "build_rows_with_emoji": 5756,
+  "build_total_emoji": 12506,
+  "check_raw_rows": 3930,
+  "check_clean_rows": 3930,
+  "check_dropped_empty": 0,
+  "check_dropped_duplicates": 0,
+  "check_label_counts": {
+    "toxic": {
+      "0": 1276,
+      "1": 2654
+    },
+    "severe_toxic": {
+      "-1": 3930
+    },
+    "obscene": {
+      "-1": 3930
+    },
+    "threat": {
+      "-1": 3930
+    },
+    "insult": {
+      "-1": 3930
+    },
+    "identity_hate": {
+      "-1": 3930
+    }
+  },
+  "check_rows_with_emoji": 3047,
+  "notes": [
+    "HatemojiCheck is TEST ONLY — never train on it, or the emoji test is meaningless.",
+    "HatemojiBuild = 5,912 rows verified by pandas (train 4728 + val 591 + test 593). wc -l overcounts due to embedded newlines in quoted text.",
+    "Only 'toxic' is labelled; other five columns are -1 (unknown)."
+  ]
+}

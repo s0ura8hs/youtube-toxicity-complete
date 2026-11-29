@@ -1,0 +1,1217 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{listings}
+\setlength{\emergencystretch}{3em}
+\lstset{basicstyle=\ttfamily\small, breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true, frame=single, framerule=0.4pt, framesep=4pt}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\titleformat{\section}{\fontsize{18}{22}\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{16}{20}\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\fontsize{14}{18}\bfseries}{\thesubsubsection}{0.5em}{}
+\titleformat{\paragraph}{\normalsize\bfseries\itshape}{}{0em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{DSE Project, Semester V}
+\lhead{University of Delhi}
+\rfoot{Page \thepage}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\newcommand{\sectionbreak}{\clearpage}
+
+\begin{document}
+
+% ============================ TITLE PAGE ============================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\fontsize{18}{22}\bfseries University of Delhi\par}
+    \vspace{0.5cm}
+    {\fontsize{16}{20}\bfseries DSE -- APPLICATIONS OF DATA SCIENCE: A CASE STUDY APPROACH\par}
+    \vspace{0.5cm}
+    {\fontsize{15}{19}\bfseries YOUTUBE COMMENT TOXICITY DETECTION: MULTI-LABEL CLASSIFICATION OF ENGLISH, HINDI AND HINGLISH COMMENTS WITH OUR OWN MODELS AND A LIVE WEBSITE\par}
+    \vspace{0.5cm}
+    \includegraphics[width=0.25\textwidth]{du_logo.png}\par
+    \vspace{0.5cm}
+    {\normalsize\textbf{Mentor:} Dr.\ Vasantha Gowri\par}
+    \vspace{0.8cm}
+    {\normalsize\textbf{Submitted by:}\\[0.3cm]
+    Sourabh (152458),\quad Ayush Pandey,\\[0.2cm]
+    Anirudh Jain,\quad Shreyansh Chauhan\par}
+    \vspace{0.8cm}
+    {\normalsize Cluster Innovation Centre, University of Delhi\par}
+    \vspace{0.5cm}
+    {\normalsize A report submitted in partial fulfillment of the requirements for the degree of B.Tech in\\
+    Information Technology and Mathematical Innovation\par}
+    \vspace{0.5cm}
+    {\normalsize in the\par}
+    \vspace{0.2cm}
+    {\normalsize Cluster Innovation Centre\par}
+    {\normalsize University of Delhi\par}
+    \vspace{0.3cm}
+    {\normalsize\textbf{Semester V}\par}
+\end{titlepage}
+
+% ============================ CERTIFICATE ============================
+\newpage
+\thispagestyle{fancy}
+\begin{center}
+    {\fontsize{18}{22}\bfseries Certificate of Originality\par}
+\end{center}
+\vspace{1cm}
+
+\noindent We, Sourabh (152458), Ayush Pandey, Anirudh Jain and Shreyansh Chauhan, students of B.Tech in Information Technology and Mathematical Innovation, Semester V, Cluster Innovation Centre, University of Delhi, hereby declare that the work presented in this report, titled ``YouTube Comment Toxicity Detection: Multi-Label Classification of English, Hindi and Hinglish Comments with Our Own Models and a Live Website'', is our own original work, carried out under the guidance of Dr.\ Vasantha Gowri.
+
+\vspace{0.5cm}
+
+\noindent We declare that this work has not been submitted, in part or in full, for the award of any degree or diploma at this or any other university or institution, and that every source of information used in this report has been cited in the References.
+
+\vspace{0.5cm}
+
+\noindent We further declare that the data, the code, the results and the website described here are the product of our own work on this project, and that the analysis and the interpretation are our own. The three models in this report were trained by us, from random weights, on the dataset we built; the pretrained BERT and MuRIL models are discussed only as a comparison and were not trained here.
+
+\vspace{1cm}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{5.2cm}p{2.2cm}p{4.6cm}p{2.6cm}@{}}
+\toprule
+Name & Roll No. & Signature & Date \\
+\midrule
+Sourabh & 152458 & & \\[1.2cm]
+Ayush Pandey & & & \\[1.2cm]
+Anirudh Jain & & & \\[1.2cm]
+Shreyansh Chauhan & & & \\[1.2cm]
+\midrule
+Dr.\ Vasantha Gowri (Mentor) & & & \\[1.2cm]
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================ ACKNOWLEDGEMENT ============================
+\newpage
+\thispagestyle{fancy}
+\begin{center}
+    {\fontsize{18}{22}\bfseries Acknowledgement\par}
+\end{center}
+\vspace{1cm}
+
+\noindent We would like to thank everyone who helped this project reach completion.
+
+\vspace{0.5cm}
+
+\noindent Our first thanks go to our mentor, \textbf{Dr.\ Vasantha Gowri}, Cluster Innovation Centre, University of Delhi. Her guidance shaped this work at every stage, and her questions --- above all the one about whether we had really built our own models or only used someone else's --- pushed us to train from scratch and to keep the pretrained comparison honestly separate from our own results.
+
+\vspace{0.5cm}
+
+\noindent We are grateful to the \textbf{Cluster Innovation Centre, University of Delhi}, for giving us this project as part of our course and for providing the resources and facilities we needed to carry it out.
+
+\vspace{0.5cm}
+
+\noindent We also thank the providers of the open data this study rests on: the Jigsaw Toxic Comment Classification Challenge on Kaggle, the HASOC hate-speech shared tasks, the PRISM code-mixed Hinglish dataset, the MC-Hinglish cyberbullying dataset, and the Hatemoji dataset and its authors. We thank the authors of the open-source software used throughout (Python, pandas, NumPy, scikit-learn, PyTorch, Matplotlib, Flask and yt-dlp). The datasets were public and supplied as files; the cleaning, the combining, the models, the website and the interpretation are our own work.
+
+% ============================ CONTENTS AND FIGURES ============================
+\newpage
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+% ============================ ABSTRACT ============================
+\newpage
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+We built a system that reads YouTube comments and flags the toxic ones, in English, Hindi and Hinglish, using models we trained ourselves. Our question was narrow: given one comment, can we say which of six kinds of toxicity it carries --- toxic, severe toxic, obscene, threat, insult and identity hate --- when the comment may be in English, in Devanagari Hindi, or in Roman-script Hinglish, and may contain emoji? We combined five public datasets into one database of 276,573 comments, cleaned them with one set of rules, and split them 80/10/10 into train (218,116), validation (27,264) and test (31,193). We trained three of our own models on this data: TF-IDF with logistic regression, a convolutional neural network, and a bidirectional LSTM with attention. All three start from random weights and learn only from our data. The TF-IDF model scored best on the test split, with macro-F1 0.633 and micro-F1 0.731; the CNN scored 0.576 and the BiLSTM 0.574. On toxic comments alone, the TF-IDF model reached F1 0.752 in English, 0.652 in Hindi and 0.820 in Hinglish, and 0.789 on the emoji-only HatemojiCheck set. We also built a website that takes a YouTube link, fetches the public comments without an API key, scores them with all three models, and returns one CSV file per model and an HTML report with charts. On a real video (98 comments from ``Despacito''), the three models flagged 16, 12 and 33 comments as toxic --- and the disagreements, mostly on Spanish and Portuguese comments our models were never trained on, are reported honestly in Chapter 9. A pretrained MuRIL model was prepared as a comparison only; it was not trained here, and no MuRIL score appears in this report.
+
+\vspace{0.5cm}
+
+\noindent\textbf{Keywords:} YouTube comments, toxicity detection, multi-label classification, Hinglish, code-mixed text, emoji, TF-IDF, CNN, BiLSTM, attention, class imbalance, yt-dlp, Flask
+
+\clearpage
+\section{Introduction}
+
+\subsection{Why this problem matters}
+
+YouTube is where India talks. A single popular video collects thousands of comments in a day, and a large share of them are not in English: they are in Hindi written in the Devanagari script, or in Hinglish --- Hindi written in Roman letters, often mixed with English words in the same sentence (``tu chutiya hai, I hate you''). Human moderators cannot read all of it, and the automatic tools that exist were mostly built for English. A comment that is plainly abusive in Hinglish passes straight through an English-only filter, and a comment that is harmless in Hindi can be flagged by a filter that only understands English words. The problem is therefore not only ``detect toxicity'' but ``detect toxicity in the languages people actually use on YouTube in India, including the mixed language, and including emoji, which often carry the whole insult''.
+
+There is a second reason this problem matters for us as students. A toxicity detector is easy to fake: download a pretrained model, run it, and show its scores. That shows nothing about our own work. Our teachers will ask, and should ask, where our model is. So we set ourselves a harder rule before we started: our main models must be trained by us, from random weights, on data we assembled ourselves. A pretrained model may appear only as a clearly labelled comparison, never as our result. Everything in this report follows from that rule.
+
+\subsection{The question we asked}
+
+Our question is narrow, and we keep it narrow throughout the report: \textit{given one YouTube comment, which of six kinds of toxicity does it carry, if any?} The six kinds are the ones from the Jigsaw Toxic Comment Classification Challenge: toxic, severe toxic, obscene, threat, insult and identity hate. A comment can carry more than one at the same time, so this is a multi-label problem, not a single yes-or-no problem. We ask the question for comments in English, in Hindi and in Hinglish, and we ask it with emoji kept in the data, because on YouTube an emoji is often part of the message.
+
+We do not ask whether a comment should be removed. That is a policy decision for the platform. We only ask what the comment contains, and we report how often we are right.
+
+\subsection{Objectives}
+
+Our objectives for this project were:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Build one clean, combined dataset from the public English, Hindi, Hinglish and emoji sources, with one labelling scheme and one cleaning rule, so that every later number traces back to the same data.
+    \item Study the data properly first (Chapter 4): how toxic it is, how the labels relate to each other, how long comments are, and where emoji actually appear.
+    \item Train three of our own models on that data --- TF-IDF with logistic regression, a convolutional neural network, and a bidirectional LSTM with attention --- and measure them honestly on a test split they never saw.
+    \item Compare the three models with each other, per label and per language, and explain where each one fails.
+    \item Explain, separately and descriptively, how a pretrained model such as BERT or MuRIL differs from our models, without presenting it as our own work.
+    \item Build a website that takes a YouTube link, fetches the public comments without an API key, scores them with all three models, and returns one CSV file per model plus an HTML report with charts.
+\end{enumerate}
+
+\subsection{Scope and data at a glance}
+
+Table~\ref{tab:scope} gives the shape of the work in one place. The full detail is in Chapter 3.
+
+\begin{table}[H]
+\centering
+\caption{Scope and data at a glance.}
+\label{tab:scope}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Comments in the combined database & 276,573 \\
+Train / validation / test & 218,116 / 27,264 / 31,193 \\
+Languages & English 247,097; Hindi 15,572; Hinglish 13,904 \\
+Labels & 6 (toxic, severe toxic, obscene, threat, insult, identity hate) \\
+Comments labelled toxic & 50,137 (18.1 per cent) \\
+Own models & TF-IDF + logistic regression; CNN; BiLSTM + attention \\
+Pretrained comparison & BERT / MuRIL (described only, not trained here) \\
+Website & Flask, no API key, 3 models, CSVs + HTML report \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two limits belong here, at the start, because they shape every number that follows. First, the three sources do not label the same things: Jigsaw labels all six kinds, but the Hinglish sources label only some of them, so many cells in our database are unknown rather than clean. We mark those cells $-1$ and never treat them as clean (Chapter 3 explains the rule). Second, our deep models were trained on a 60,000-row subsample of the training data, not the full 218,116 rows, because we had no GPU and only a CPU machine. The TF-IDF model, which is fast, was trained on the full data. That difference is stated in every result table; it is not hidden.
+
+\subsection{The flow of the work}
+
+Figure~\ref{fig:flow} shows the whole pipeline. We started from five public datasets, cleaned each one with the same rules, combined them into one database, and studied the data. Then we built our own vocabulary and trained three models, measured them on the test split, and compared them. Finally we put the three trained models behind a website that fetches real YouTube comments and scores them.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm, every node/.style={draw, rounded corners, align=center, minimum width=3.2cm, minimum height=0.9cm, font=\small}]
+\node (a) {Five public datasets\\Jigsaw, PRISM, MC-Hinglish,\\HASOC Hindi, Hatemoji};
+\node (b) [below=of a] {Preprocessing + cleaning\\one rule for all five};
+\node (c) [below=of b] {One combined database\\276,573 comments};
+\node (d) [below=of c] {EDA + correlation matrices};
+\node (e) [below=of d] {Three own models\\TF-IDF+LR, CNN, BiLSTM};
+\node (f) [below=of e] {Evaluation on the test split\\+ comparison};
+\node (g) [below=of f] {Website: YouTube link in,\\CSVs + HTML report out};
+\draw[->, thick] (a) -- (b);
+\draw[->, thick] (b) -- (c);
+\draw[->, thick] (c) -- (d);
+\draw[->, thick] (d) -- (e);
+\draw[->, thick] (e) -- (f);
+\draw[->, thick] (f) -- (g);
+\end{tikzpicture}
+\caption{The flow of the work, from raw datasets to the live website. Each box is one step in the code, and each step has its own script in the repository (Appendix B).}
+\label{fig:flow}
+\end{figure}
+
+\clearpage
+\section{Literature Review}
+
+This chapter reviews what we used and what already exists, in two parts. Sections 2.1 to 2.6 review the datasets and the earlier work on toxicity in English, Hindi, Hinglish and emoji. Sections 2.7 to 2.13 review the language and the libraries we built with, one subsection per tool, in the same way a project report reviews its tools: what each tool does, and what we used it for. The models themselves are not reviewed here; they are described in full, with their mathematics, in Chapter 6.
+
+\subsection{The problem statement in the literature}
+
+Toxic comment detection is a multi-label text classification problem. The standard formulation comes from the Jigsaw Toxic Comment Classification Challenge (2018), run on Kaggle: given a comment from a Wikipedia talk page, predict six independent labels --- toxic, severe toxic, obscene, threat, insult and identity hate. The challenge matters for two reasons. First, it fixed the six labels that almost all later work uses, including ours. Second, it made the class imbalance visible: in the Jigsaw training data about 10 per cent of comments are toxic, but only about 0.3 per cent are threats. Any model that simply predicts ``clean'' for everything already looks accurate, which is why accuracy alone is a misleading score for this problem (Chapter 5 explains the scores we use instead).
+
+The second strand of literature is about language. Most toxicity research is English-only, and the scores do not carry over. Jigsaw's own multilingual challenge (2020) covered Spanish, French, Italian, Portuguese, Russian and Turkish, but not Hindi. For Hindi and Hinglish the available work is smaller and newer: the HASOC shared tasks (2019--2021) collected Hindi hate speech and offensive language from Twitter and Facebook; the PRISM dataset (29,550 comments) is a code-mixed Hinglish hate-speech collection, though Kaggle itself flags it as synthetically generated; MC-Hinglish (8,400 comments) labels Hinglish cyberbullying into seven classes. The consistent finding across these papers is that Hinglish is harder than English for standard models, because the same word appears in many spellings (``chutiya'', ``chutya'', ``chutia''), because Hindi and English mix inside one sentence, and because there is no standard spelling to rely on. That finding is the reason our dataset keeps Hinglish as a separate language and measures every model on it separately.
+
+The third strand is emoji. Emoji are not decoration in toxic text; they often carry the insult, the threat, or the target. The Hatemoji dataset (Kirk et al., 2021) is the only dedicated emoji-toxicity dataset we found: 5,912 training comments built around emoji, and a 3,930-comment test set, HatemojiCheck, that tests specific emoji behaviours. Its main lesson is that models which ignore emoji, or delete them in cleaning, fail on exactly the comments where the emoji does the work. We follow that lesson: our cleaning never deletes emoji, and we keep a demojised copy of the text so that a word-only model can still read them.
+
+The fourth strand is the pretrained-model literature. BERT (Devlin et al., 2018) showed that a transformer pretrained on large text and then fine-tuned on a small labelled set beats from-scratch models on most text classification tasks. MuRIL (Khanuja et al., 2021) is the same idea trained specifically for Indian languages, including Hindi in both scripts and transliterated (Roman-script) Hindi; published results on Hinglish hate speech are around macro-F1 0.55--0.65. These models are strong, and they are also the reason we drew our line so carefully: a pretrained model brings knowledge from outside our data, so its score is not a score of our data or our work. Chapter 6.4 explains the difference in full.
+
+\subsection{Jigsaw Toxic Comment Classification (2018)}
+
+The Jigsaw challenge is the backbone of our dataset. Its training set has 159,571 comments from Wikipedia talk pages, each labelled for the six kinds of toxicity, and its test set has 153,164 comments, of which only 63,931 carry labels we could use (the rest were withheld by the challenge). About 90 per cent of the training comments carry no label at all, which is itself a fact about the data: most talk-page comments are ordinary discussion. We use Jigsaw as the English core of our database and as the source of the six-label scheme. Its main weakness for our purpose is that it is Wikipedia talk, not YouTube: the comments are long (median 32 words, and some run to thousands), they argue about articles, and they contain almost no Hinglish. That is why Jigsaw alone cannot answer our question, and why we added the other four sources.
+
+\subsection{HASOC Hindi (2019--2021)}
+
+The HASOC (Hate Speech and Offensive Content Identification) shared tasks collected Hindi posts from Twitter and Facebook and labelled them as hate, offensive, profane or neutral. We use the combined Hindi portion (5,982 raw rows, 5,952 after cleaning). Its value is that it is real Hindi social-media text in the Devanagari script, labelled by native speakers, with the profanity and hate categories that map onto our obscene and identity-hate labels. Its limit is size: under six thousand rows is small next to Jigsaw, and it labels only some of our six columns, so the rest are unknown for these rows.
+
+\subsection{PRISM code-mixed Hinglish}
+
+PRISM is a 29,550-row Hinglish hate-speech dataset distributed through Kaggle. Its value is size: it is the largest Hinglish source we could get without a survey or fieldwork. Its two weaknesses must be stated plainly. First, Kaggle flags the dataset as synthetically generated, so its Hinglish is not a natural sample of what people write on YouTube; scores on it are likely to look better than they would on real comments. Second, its file on the public mirror does not have the columns its documentation claims: the file we downloaded has \texttt{text, hate\_label, source, profanity\_score, language} rather than the documented \texttt{label} and \texttt{lang}, and 209 of its rows are single words from a profanity list (for example the word ``chutiya'' on its own, labelled hate), which are not comments at all. We dropped those 209 rows and fixed the column mapping in the code; the detail is in Chapter 3. PRISM labels only the toxic column, so its other five labels are unknown.
+
+\subsection{MC-Hinglish cyberbullying (8,400 rows)}
+
+MC-Hinglish labels Hinglish comments into seven cyberbullying classes: abusive, mockery, offensive, gender, religion, age and not-cyberbullying. It is small but carefully labelled, and its classes map cleanly onto our scheme: abusive and mockery become toxic and insult; offensive becomes toxic and obscene; gender, religion and age become toxic and identity hate; not-cyberbullying becomes all zeros. Its limit is the same as HASOC's: it is a small, single-purpose collection, and it does not cover threats or severe toxicity.
+
+\subsection{Hatemoji and HatemojiCheck}
+
+Hatemoji (Kirk et al., 2021, arXiv:2108.05921) is the only dataset built specifically for emoji and toxicity. HatemojiBuild (5,912 comments) trains on comments where emoji carry meaning, and HatemojiCheck (3,930 comments) is a test-only set that probes specific emoji behaviours. Two facts about it matter for our report. First, it is English-only: no Hindi or Hinglish emoji dataset exists, and in our combined data only 9 of the 29,476 Hindi and Hinglish rows contain any emoji at all. Emoji learning in this project is therefore English-only, and we say so wherever the emoji results appear. Second, the Hatemoji files are gated on Hugging Face, so we fetched them from the authors' public GitHub repository instead (the same files, 1.8 MB). We keep all HatemojiCheck rows in the test split only, so that the emoji test is a genuine held-out test.
+
+\subsection{Python}
+
+Python is the language of the whole project. We used Python 3.12. We chose it because every library we needed exists for Python, because the code is short enough to explain line by line, and because the same language runs the data cleaning, the model training and the website. Nothing in the project needs another language. The one cost of Python is speed: the deep models train slowly on a CPU, which is why they used a subsample (Chapter 6.5).
+
+\subsection{pandas and NumPy}
+
+pandas is the library that holds our data: every dataset is loaded into a DataFrame, cleaned column by column, and written out again. NumPy does the number work underneath --- the label arrays, the probability arrays and the correlation matrices. We used pandas 3.1.1 and NumPy through the project. The single most important pandas fact in this project is also a bug we found: when pandas reads a Parquet file, a column of lists comes back as a column of NumPy arrays, not lists. Our combining script tested for lists only, and so it silently emptied the emoji column for all 276,573 rows. The EDA step caught it, and Chapter 3.7 tells the full story.
+
+\subsection{scikit-learn}
+
+scikit-learn is the library for the classical half of the project. We used it for TF-IDF vectorisation (turning text into word counts), for the six logistic regressions, for the train/validation/test split, and for every evaluation score (precision, recall, F1, ROC-AUC, average precision, Hamming loss). We used scikit-learn 1.9.1. Its role is deliberately narrow: it does the counting and the linear model, and nothing else. The deep models do not use it for training.
+
+\subsection{PyTorch}
+
+PyTorch is the library for the two deep models, the CNN and the BiLSTM. We used PyTorch 2.15 on CPU only; the machine has no GPU. PyTorch gives us the embedding layer, the convolution and LSTM layers, the attention layer, and the Adam optimiser, and it lets us write the masked loss that skips unknown labels (Chapter 6.5). The price of PyTorch on a CPU is time: three epochs of the BiLSTM on 60,000 rows took about fifteen minutes, and the full 218,116 rows would have taken hours, which is why the deep models used the subsample.
+
+\subsection{Matplotlib}
+
+Matplotlib draws every figure in this report: the 17 EDA figures, the 12 per-model result figures and the 3 comparison figures. We used Matplotlib 3.11.2. Every figure is drawn by a script from the saved numbers, never by hand, so that a figure can be regenerated exactly from the data.
+
+\subsection{Hugging Face datasets}
+
+Hugging Face is where the public mirrors of Jigsaw, PRISM, MC-Hinglish and HASOC live, and we downloaded them with one file per dataset through \texttt{hf\_hub\_download}. Two mirrors were gated and returned 401 errors (Hatemoji and RCID), so we did not use them from there. We also use the Hugging Face transformers library for the BERT/MuRIL script only; our own models do not use it at all. The distinction matters: downloading a dataset from Hugging Face is not the same as using a Hugging Face model, and our models use no pretrained weights.
+
+\subsection{Flask and yt-dlp}
+
+Flask is the web framework for the website (Chapter 9), and yt-dlp is the tool that fetches YouTube comments. yt-dlp reads the public video page the way a browser does, so no YouTube API key and no Google account are needed. That was a requirement of the project: we have no API key, and the website must work without one. Flask serves the pages and the downloads; yt-dlp does the fetching; the three saved models do the scoring. The three parts are separate files, so each can be explained on its own.
+
+\subsection{SQLite and Parquet}
+
+Our combined database is stored twice: once as a Parquet file (161 MB, fast to load for training) and once as a SQLite database (364 MB, with a \texttt{comments} table and a \texttt{label\_map} table that records how each source's labels were mapped). Parquet is the working copy; SQLite is the auditable copy, where any single comment and its source can be looked up. Both hold the same 276,573 rows.
+
+\clearpage
+\section{Dataset Methodology}
+
+\subsection{The five sources}
+
+Table~\ref{tab:sources} lists the five sources, what each one contributed, and what happened to it. The raw files, their sizes and their SHA-256 hashes are recorded in \texttt{data/raw/MANIFEST.json}, so any file can be checked against its source.
+
+\begin{table}[H]
+\centering
+\caption{The five sources: raw rows, clean rows, and what was dropped.}
+\label{tab:sources}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Source} & \textbf{Raw} & \textbf{Clean} & \textbf{Dropped} \\
+\midrule
+Jigsaw train (English) & 159,571 & 159,349 & 7 empty, 215 duplicates \\
+Jigsaw test (English) & 153,164 & 63,931 & 89,186 withheld labels, 3 empty, 44 duplicates \\
+PRISM (Hinglish) & 29,550 & 29,175 & 209 profanity-list words, 1 empty, 165 duplicates \\
+MC-Hinglish & 8,400 & 8,387 & 1 empty, 12 duplicates \\
+HASOC Hindi & 5,982 & 5,952 & 30 duplicates \\
+HatemojiBuild (English + emoji) & 5,912 & 5,905 & 7 duplicates \\
+HatemojiCheck (English + emoji) & 3,930 & 3,930 & nothing (test only) \\
+\midrule
+\textbf{Combined database} & & \textbf{276,573} & 56 cross-dataset duplicates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cleaning rules (the same for every dataset)}
+
+Every comment goes through the same eight steps, in the same order, in \texttt{src/common.py}. We keep the raw text in a column called \texttt{text\_raw} so that any cleaning decision can be audited later.
+
+\begin{enumerate}[label=\arabic*.]
+    \item If the text is not a string (empty cell, number), it becomes empty.
+    \item HTML entities are unescaped: \texttt{\&amp;} becomes \texttt{\&}.
+    \item Control and zero-width characters are removed.
+    \item URLs are removed: a link is not toxicity, and every URL is unique, so keeping them only adds noise.
+    \item \texttt{@mention} becomes \texttt{@user}: the fact that someone was mentioned is kept, the name is dropped.
+    \item \texttt{\#hashtag} becomes the word without the hash.
+    \item Emoji are \textbf{never} deleted. The emoji list is extracted first, and a demojised copy is made in which each emoji is spelled out (a knife becomes \texttt{:knife:}), so that a word-only model can still read it.
+    \item Whitespace is collapsed to single spaces and the ends are stripped.
+\end{enumerate}
+
+After cleaning we drop rows that are empty, and we drop exact duplicates of the cleaned text, keeping the first. Table~\ref{tab:sources} shows the counts: the drops are small everywhere except Jigsaw test, where 89,186 rows had their labels withheld by the challenge and were therefore unusable.
+
+\subsection{The label mapping, and the $-1$ rule}
+
+The five sources do not share a label scheme, so each one is mapped onto the same six Jigsaw columns. The mapping is stored inside the database in the \texttt{label\_map} table, and it is also printed here, because every result in this report depends on it.
+
+\begin{table}[H]
+\centering
+\caption{How each source's labels map onto the six columns. $-1$ means the source never labelled that column.}
+\label{tab:labelmap}
+\begin{tabular}{@{}lp{9.5cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Mapping} \\
+\midrule
+Jigsaw & All six labels as given. \\
+PRISM & toxic = its hate label; the other five are $-1$. \\
+MC-Hinglish & abusive, mockery $\rightarrow$ toxic + insult; offensive $\rightarrow$ toxic + obscene; gender, religion, age $\rightarrow$ toxic + identity hate; not-cyberbullying $\rightarrow$ all six 0. \\
+HASOC Hindi & neutral $\rightarrow$ all six 0; offensive $\rightarrow$ toxic + insult; hate $\rightarrow$ toxic + identity hate; profane $\rightarrow$ obscene = 1. \\
+Hatemoji & toxic = its gold label; the other five are $-1$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $-1$ rule is the most important rule in the whole project, so we state it plainly: \textbf{$-1$ means ``this source never labelled this column''. It is not 0, and it must never be treated as 0.} Treating it as 0 would teach the model that tens of thousands of Hinglish comments are clean of insult, obscenity and identity hate, when in fact nobody labelled them for those things at all. So the training code masks $-1$ out of the loss (Chapter 6.5), and the evaluation code excludes $-1$ rows label by label (Chapter 5). The counts of $-1$ per label are: severe toxic 48,744; obscene 46,195; threat 48,744; insult 44,183; identity hate 44,647. The toxic column has no $-1$ at all: it is labelled on every one of the 276,573 rows, which is why toxic is the only label we can compare across all languages.
+
+\subsection{Combining, language labels, and the split}
+
+The combining step (\texttt{src/04\_combine\_unified\_db.py}) stacks the five cleaned files, removes 56 exact duplicates across datasets, and writes the combined database. Language is labelled per row: PRISM gives a language per row, which we trust; otherwise Devanagari script means Hindi, and Latin script means English by default, except that rows in Latin script containing Roman-Hindi words (from a small word list) are upgraded to Hinglish. That upgrade moved 958 rows from English to Hinglish.
+
+The split is stratified 80/10/10 by language and by whether the row is toxic at all, with seed 42: train 218,116, validation 27,264, test 31,193. HatemojiCheck rows are forced into the test split, so the emoji test is genuinely held out. The split is fixed: the models were trained on train, the thresholds were tuned on validation, and the test split was scored once per model.
+
+\subsection{The emoji column bug we found and fixed}
+
+The EDA step found a real bug in our own pipeline, and we report it here because it changed the data. The \texttt{emoji\_list} column was the string \texttt{'[]'} on all 276,573 rows, even though \texttt{emoji\_count} was greater than zero on 10,234 rows. The cause was in the combining script: it converted the emoji list to a JSON string only when the value was a Python list or tuple, but pandas returns Parquet list columns as NumPy arrays, so the test failed for every row and every list became \texttt{'[]'}. The emoji counts were computed earlier, from the real lists, so they stayed correct --- and that mismatch is how the bug was caught.
+
+We fixed the test in \texttt{04\_combine\_unified\_db.py} and in \texttt{common.py} to accept arrays as well, and we repaired the already-built database with \texttt{src/fix\_emoji\_list.py}, which recomputes the emoji list from the cleaned text with the same extraction the pipeline originally used. The repair was verified: in all five files (the combined file, the three split files and the SQLite copy) the length of every repaired list matches the stored emoji count on every row, with zero mismatches. The EDA figures in Chapter 4 were drawn by extracting emoji from the text directly, so they were correct before the fix and are unchanged by it.
+
+One limitation of the extraction remains, and we state it: it works character by character, so a multi-codepoint emoji is split into its parts (a skin-tone modifier appears on its own), and a few symbols such as \textcopyright\ and \textregistered\ are counted as emoji. The emoji library counts 17,308 emoji in the data where our counter counts 19,155 codepoints; the difference is exactly this splitting.
+
+\subsection{Feature engineering}
+
+The models do not read raw text. Three features are built from the cleaned text. First, \texttt{text\_clean} is the text with emoji kept as characters. Second, \texttt{text\_demojized} is the text with each emoji spelled out as a word (a knife becomes \texttt{:knife:}), which is what the deep models read, so that they can learn from emoji without a special emoji layer. Third, the derived columns \texttt{n\_chars}, \texttt{n\_words} and \texttt{emoji\_count} are stored for analysis. The TF-IDF model builds its own features from the demojised text (word unigrams and bigrams, 30,000 features at most). The deep models build theirs from our own vocabulary of 20,002 tokens, learned from the training split only (Chapter 6.5).
+
+\clearpage
+\section{Exploratory Analysis}
+
+We studied the data before training anything. Every figure in this chapter was drawn by \texttt{src/eda.py} from the real database; every number in the captions was computed, not estimated. The full numbers are in \texttt{outputs/eda/eda\_stats.json}.
+
+\subsection{How the labels are distributed}
+
+Figure~\ref{fig:fig01} shows the first fact about this data: it is deeply imbalanced. Toxic is the only label with a large positive class (50,137 rows). Threat has 686 positives in the whole database, and severe toxic has 1,959. A model that predicts ``clean'' for threat is right 99.7 per cent of the time and has learned nothing. That is why Chapter 5 does not use accuracy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig01_label_distribution.png}
+\caption{Counts of 1 (labelled toxic in that way), 0 (labelled clean) and $-1$ (never labelled) for each of the six labels, on a log scale. Toxic: 50,137 ones. Threat is the rarest positive with 686 ones; severe toxic has 1,959. The $-1$ bars are the price of combining sources that label different things.}
+\label{fig:fig01}
+\end{figure}
+
+\subsection{Language and source}
+
+Figures~\ref{fig:fig02} to~\ref{fig:fig05} show the composition. English dominates (247,097 rows), Hindi has 15,572 and Hinglish 13,904. But the toxic rate is very different by language: English 13.9 per cent, Hindi 47.0 per cent, Hinglish 61.0 per cent. The same pattern appears by source: Jigsaw is 9.6 per cent toxic, while MC-Hinglish is 79.9 per cent toxic. The lesson is that the language gap is driven by the sources, not by the languages: the Hinglish sources were collected to find hate, while Jigsaw was collected from ordinary talk pages. Any comparison across languages must carry that warning, and ours does.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig02_language_distribution.png}
+\caption{Rows by language: English 247,097, Hindi 15,572, Hinglish 13,904, of 276,573 rows.}
+\label{fig:fig02}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig03_toxic_rate_by_language.png}
+\caption{Toxic rate by language: English 13.9 per cent, Hindi 47.0 per cent, Hinglish 61.0 per cent. The gap is driven by source composition (Figure~\ref{fig:fig05}), not by the languages themselves.}
+\label{fig:fig03}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig04_rows_by_source.png}
+\caption{Rows by source: Jigsaw 223,249, PRISM 29,153, MC-Hinglish 8,386, HASOC Hindi 5,952, HatemojiBuild 5,905, HatemojiCheck 3,928.}
+\label{fig:fig04}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig05_toxic_rate_by_source.png}
+\caption{Toxic rate by source: Jigsaw 9.6 per cent, PRISM 46.0 per cent, MC-Hinglish 79.9 per cent, HASOC Hindi 51.4 per cent, HatemojiBuild 50.2 per cent, HatemojiCheck 67.5 per cent.}
+\label{fig:fig05}
+\end{figure}
+
+\subsection{How long comments are}
+
+Figures~\ref{fig:fig06} to~\ref{fig:fig08} show text length. The mean comment is 58.7 words and the median is 30, but the tail is very long: the 99th percentile is 515 words and the longest comment is 2,321 words. Hinglish comments are the shortest (median 15 words), Hindi next (27), English longest (32). That tail is why the deep models cut comments to 80 words: almost everything fits, and the few very long comments would otherwise dominate training time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig06_text_length_words_hist.png}
+\caption{Words per comment: mean 58.7, median 30, 99th percentile 515, maximum 2,321. The histogram is clipped at the 99th percentile for readability.}
+\label{fig:fig06}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig07_text_length_chars_hist.png}
+\caption{Characters per comment: mean 332, median 160, 99th percentile 3,063, maximum 6,201.}
+\label{fig:fig07}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig08_median_words_by_language.png}
+\caption{Median words by language: English 32, Hindi 27, Hinglish 15.}
+\label{fig:fig08}
+\end{figure}
+
+\subsection{Emoji}
+
+Figures~\ref{fig:fig09} to~\ref{fig:fig11} show the emoji picture. Only 10,234 rows (3.7 per cent) contain any emoji, and 10,225 of those rows are English: 4.14 per cent of English rows, but only 0.04 per cent of Hindi rows and 0.02 per cent of Hinglish rows. Emoji learning in this project is therefore English-only, and the Hinglish models cannot learn anything from emoji. The most common emoji are hearts (915 and 727 times); the knife, the emoji most associated with threats in Hatemoji, is tenth with 246 occurrences.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig09_emoji_share_by_language.png}
+\caption{Share of rows containing at least one emoji, by language: English 4.14 per cent, Hindi 0.04 per cent, Hinglish 0.02 per cent; 3.70 per cent overall.}
+\label{fig:fig09}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig10_top_emojis.png}
+\caption{The 15 most common emoji. Hearts dominate; the knife is tenth with 246 occurrences.}
+\label{fig:fig10}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig11_emoji_count_distribution.png}
+\caption{Emoji per comment: 266,339 rows have none (96.3 per cent), 6,324 have exactly one, and 455 have five or more (maximum 575).}
+\label{fig:fig11}
+\end{figure}
+
+\subsection{Which labels appear together}
+
+Figure~\ref{fig:fig12} shows co-occurrence: among the 50,137 toxic rows, 58.9 per cent are also obscene, 58.8 per cent are also insult, 23.9 per cent are also identity hate, 9.2 per cent are also severe toxic, and only 3.0 per cent are also threat. Toxicity in this data usually arrives as obscene insult, not as a threat.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig12_label_cooccurrence_toxic.png}
+\caption{Among the 50,137 rows labelled toxic, the share also labelled 1 for each other label: obscene 58.9 per cent, insult 58.8 per cent, identity hate 23.9 per cent, severe toxic 9.2 per cent, threat 3.0 per cent.}
+\label{fig:fig12}
+\end{figure}
+
+\subsection{Correlation matrices}
+
+Figures~\ref{fig:fig13} and~\ref{fig:fig14} are the correlation matrices the project asked for: Pearson and Spearman, computed on the 227,829 rows where all six labels are known, so that every cell uses the same rows. The two matrices are identical to four decimal places, which is expected and not a bug: on binary 0/1 variables the rank correlation equals the Pearson correlation. Toxic correlates most strongly with obscene (0.70) and insult (0.67), and least with threat (0.16). The highest off-diagonal pair is obscene--insult at 0.75. Threat is near-independent of everything (0.12--0.16), which is consistent with Figure~\ref{fig:fig12}: threats are a different kind of comment from obscene insults.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig13_corr_pearson_labels.png}
+\caption{Pearson correlation between the six labels, on the 227,829 rows where all six are known. Toxic correlates most with obscene (0.70) and insult (0.67), least with threat (0.16).}
+\label{fig:fig13}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig14_corr_spearman_labels.png}
+\caption{Spearman correlation between the six labels, on the same 227,829 rows. The values match Pearson to four decimal places, as expected for binary variables.}
+\label{fig:fig14}
+\end{figure}
+
+Figure~\ref{fig:fig15} shows the correlation of three numeric features with toxic. Longer comments are less likely to be toxic (characters $-0.137$, words $-0.129$): that is the Wikipedia-talk signature, where the long comments are article discussions and the short ones are the abuse. Emoji count correlates only weakly with toxic ($+0.049$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig15_numeric_corr_toxic.png}
+\caption{Pearson correlation of numeric features with toxic, on all rows (toxic is fully labelled): characters $-0.137$, words $-0.129$, emoji count $+0.049$.}
+\label{fig:fig15}
+\end{figure}
+
+\subsection{The words that mark toxicity}
+
+Figures~\ref{fig:fig16} and~\ref{fig:fig17} show the most frequent words in toxic and non-toxic comments. The toxic list is dominated by swear words (``fuck'' 20,462 times, ``fucking'' 5,626, ``shit'' 5,503), while the non-toxic list is dominated by Wikipedia words (``article'' 79,602, ``page'' 59,526, ``wikipedia'' 57,272). That contrast is a warning as much as a finding: a model can score well on this data by learning that Wikipedia words mean clean and swear words mean toxic, and that is exactly what the TF-IDF model does. Whether that transfers to YouTube comments, where nobody writes about articles, is tested in Chapter 9.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig16_top_words_toxic.png}
+\caption{The 15 most frequent words in toxic comments (Latin-script tokens only). ``fuck'' appears 20,462 times.}
+\label{fig:fig16}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig17_top_words_nontoxic.png}
+\caption{The 15 most frequent words in non-toxic comments. ``article'' appears 79,602 times: the Wikipedia-talk signature of the Jigsaw data.}
+\label{fig:fig17}
+\end{figure}
+
+\clearpage
+\section{Evaluation}
+
+This chapter defines every score used in the report, because the scores decide what ``good'' means. Nothing here is new; the definitions are standard. They are written out because a reader who does not know them cannot judge Chapters 7 and 8.
+
+\subsection{The confusion matrix}
+
+For one label, at one threshold, every prediction falls into one of four cells: true positive (TP, labelled toxic and predicted toxic), false positive (FP, labelled clean but predicted toxic), false negative (FN, labelled toxic but predicted clean) and true negative (TN, labelled clean and predicted clean). Chapter 7 shows one such matrix per label per model. All four numbers matter: a model can have few false positives and still be useless if it misses most of the toxic comments.
+
+\subsection{Accuracy, precision, recall and F1}
+
+Accuracy is the share of all predictions that are correct:
+
+\[
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\]
+
+We do not use accuracy as our main score, because it is misleading on imbalanced data: predicting ``clean'' for every comment gives 99.7 per cent accuracy on threat and has learned nothing. Instead we use precision, recall and their harmonic mean, F1. Precision is the share of predicted toxic comments that really are toxic. Recall is the share of truly toxic comments that we catch.
+
+\[
+\text{Precision} = \frac{TP}{TP + FP}, \qquad
+\text{Recall} = \frac{TP}{TP + FN}, \qquad
+\text{F1} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\]
+
+Here precision is the share of predicted toxic comments that really are toxic, and recall is the share of truly toxic comments that we catch. F1 balances the two: a model that flags everything has high recall and terrible precision, and a model that flags almost nothing has high precision and terrible recall, and F1 punishes both. We report F1 for each of the six labels separately, because the labels behave very differently.
+
+\subsection{Macro-F1, micro-F1 and Hamming loss}
+
+Macro-F1 is the plain average of the six per-label F1 scores. It treats every label equally, so the rare labels (threat, severe toxic) count as much as toxic. Micro-F1 pools all the individual predictions first and then computes one F1; it is dominated by the common labels. We report both, and we judge mainly by macro-F1, because a model that only learns the common labels is not a good toxicity model. Hamming loss is the share of individual label decisions that are wrong, over all labels and all rows; lower is better. A Hamming loss of 0.045 means 4.5 per cent of label decisions are wrong.
+
+\subsection{ROC, ROC-AUC, precision-recall curves and average precision}
+
+A model outputs a probability, not a yes-or-no answer, so its behaviour depends on the threshold we choose. The ROC curve plots the true positive rate against the false positive rate as the threshold moves from 1 down to 0; its area, ROC-AUC, is 1.0 for a perfect model and 0.5 for a model that guesses. The precision-recall curve plots precision against recall over the same thresholds; its average, average precision (AP), is the better score when positives are rare, because ROC-AUC can look good even when precision is poor. Chapter 7 shows both curves for every model. The dashed diagonal on the ROC plot is chance.
+
+\subsection{Thresholds}
+
+We do not use 0.5 for every label. The probability that a comment is a threat behaves differently from the probability that it is toxic, so each label gets its own threshold. The threshold for each label is chosen on the validation split: we try every threshold from 0.05 to 0.95 in steps of 0.05, compute F1 at each one, and keep the threshold with the highest F1. The test split is then scored once with those thresholds. Chapter 7 shows the F1-versus-threshold curves and the chosen point for each label (for example Figure~\ref{fig:f1t-tfidf} for the TF-IDF model). Choosing thresholds on validation and scoring on test is what keeps the test scores honest.
+
+\subsection{What $-1$ means for evaluation}
+
+For each label, only the rows where that label is known (0 or 1) are scored; rows with $-1$ are excluded for that label. That is why the per-label support differs: toxic is scored on all 31,193 test rows, but threat is scored on far fewer. The per-language scores use the same rule, and toxic F1 is the only number directly comparable across languages, because toxic is the only label known for every row.
+
+\clearpage
+\section{The Three Models}
+
+This chapter describes the three models we trained, one section each, in the same pattern: background, mathematical interpretation, coding logic, and why we used it. Then Section 6.4 explains how BERT and MuRIL differ from our models, and Section 6.5 describes how all three were trained. The code for each model is one file in \texttt{models/}, and each file can be read and explained on its own.
+
+\subsection{Model 1: TF-IDF with logistic regression}
+
+\subsubsection{Background}
+
+TF-IDF with logistic regression is the oldest and simplest model in this project, and it is also the best. TF-IDF (term frequency--inverse document frequency) turns a comment into a list of numbers, one per word or word pair, where a word scores high if it appears often in this comment but rarely in the whole dataset. Logistic regression then learns one weight per word for each label. This is the standard baseline for text classification, and it is the right baseline here: if a simple model beats the deep ones, that is a finding about the data, not a failure of the experiment.
+
+\subsubsection{Mathematical interpretation}
+
+For a word $t$ in a comment $d$, let $\text{tf}(t, d)$ be the number of times $t$ appears in $d$, let $N$ be the number of comments, and let $\text{df}(t)$ be the number of comments containing $t$. The TF-IDF weight is
+
+\[
+\text{tf-idf}(t, d) = \text{tf}(t, d) \times \log\frac{N}{\text{df}(t)}
+\]
+
+where $\text{tf}(t, d)$ is the count of the word in the comment, $N$ is the total number of comments, and $\text{df}(t)$ is the number of comments containing the word. A word that appears in every comment (``the'', ``article'') has $\text{df}(t)$ close to $N$, so its logarithm is close to zero and it contributes almost nothing. A rare insult has a small $\text{df}(t)$, so its logarithm is large and it contributes a lot. We use sublinear term frequency ($1 + \log \text{tf}$ instead of $\text{tf}$) so that a word repeated twenty times does not count twenty times as much as a word used once, and we use unigrams and bigrams (single words and word pairs), with at most 30,000 features and a minimum document frequency of 5.
+
+Logistic regression scores a comment for one label as
+
+\[
+p = \sigma(w \cdot x + b) = \frac{1}{1 + e^{-(w \cdot x + b)}}
+\]
+
+where $x$ is the TF-IDF vector of the comment, $w$ is the learned weight vector for that label, $b$ is a bias, and $\sigma$ is the sigmoid function that turns any number into a probability between 0 and 1. We train six separate logistic regressions, one per label, each on the rows where that label is known. The regularisation strength is $C = 1.0$ and the class weight is balanced, which means the rare positive class counts more in the loss, so that the model does not learn to always predict clean.
+
+\subsubsection{Coding logic}
+
+The code is \texttt{models/tfidf\_lr.py}. It builds a \texttt{TfidfVectorizer} (30,000 features, n-grams 1--2, minimum document frequency 5, sublinear TF) and fits it on the demojised training text. Then, for each of the six labels, it selects the training rows where that label is 0 or 1 and fits a \texttt{LogisticRegression} (solver liblinear, $C = 1.0$, class weight balanced). The fitted vectoriser and the six regressions are saved as \texttt{models/tfidf\_vectorizer.pkl} and \texttt{models/tfidf\_lr.pkl}. A \texttt{top\_words()} method returns the words with the largest positive weights for each label, which is how a teacher can check what the model actually learned.
+
+\subsubsection{Why we used it}
+
+We used it for three reasons. It is fast: training on the full 218,116 rows took about two minutes, so it is the only model that saw all the data. It is interpretable: its weights are words, and they can be listed and argued with. And it is honest: if the deep models cannot beat it, that tells us the data is mostly decided by single words, which is itself a result.
+
+\subsection{Model 2: Convolutional neural network (CNN)}
+
+\subsubsection{Background}
+
+The CNN for text follows Kim (2014): a comment is a sequence of word vectors, and a set of filters slides over it looking for short phrases. A filter of width 3 looks at every three-word window, a filter of width 4 at every four-word window, and so on. Each filter learns to recognise one kind of phrase --- an insult, a threat pattern, a slur with its context --- and max-pooling keeps only the strongest match in the whole comment. The idea is that toxicity often lives in a short phrase, not in the whole comment, so a model that looks for phrases should do well.
+
+\subsubsection{Mathematical interpretation}
+
+Each word is first mapped to a vector $e_i$ of 128 numbers, learned during training. A comment of $n$ words becomes a matrix $E$ of size $n \times 128$. A filter $W$ of width $h$ slides over the comment and scores each window:
+
+\[
+c_i = f(W \cdot E_{i:i+h-1} + b)
+\]
+
+where $E_{i:i+h-1}$ is the window of $h$ words starting at position $i$, $W$ is the filter's weights, $b$ is a bias, and $f$ is the ReLU function, $f(z) = \max(0, z)$, which keeps only positive scores. Max-pooling then takes the single largest $c_i$ over the whole comment for that filter:
+
+\[
+\hat{c} = \max_i c_i
+\]
+
+so that the filter reports whether its phrase appears anywhere, and where it appears does not matter. We use 100 filters of each width 3, 4 and 5, giving 300 pooled numbers. Dropout (rate 0.3) randomly switches off 30 per cent of those numbers during training, which stops the model memorising the training data. A final linear layer turns the 300 numbers into six scores, one per label, and a sigmoid turns each score into a probability. The model has 2,715,962 parameters, almost all of them in the embedding matrix.
+
+\subsubsection{Coding logic}
+
+The code is \texttt{models/cnn.py}. The embedding layer (20,002 words $\times$ 128) is learned from scratch. Three parallel convolution layers (widths 3, 4, 5, 100 filters each) feed into max-pooling, then dropout 0.3, then a linear layer to six logits. Training is in \texttt{src/train\_deep.py}: Adam optimiser, learning rate $10^{-3}$, batch size 128, three epochs, maximum comment length 80 words, and early stopping with patience 2 on validation macro-F1 at threshold 0.5.
+
+\subsubsection{Why we used it}
+
+We used it because toxicity is often a phrase: a slur with a target, a threat with a verb. A model that reads word by word in order, like the LSTM, can miss a short phrase buried in a long comment; a CNN looks at every window and keeps the worst one. We also used it because it is the standard deep baseline for sentence classification, so beating it or losing to it both mean something.
+
+\subsection{Model 3: Bidirectional LSTM with attention (our main model)}
+
+\subsubsection{Background}
+
+The BiLSTM with attention is our main deep model. An LSTM reads a comment word by word and keeps a memory of what it has read; reading in both directions (forwards and backwards) means each word is understood in the context of the words before it and the words after it. Attention then decides which words matter: it gives a large weight to the insult and a small weight to the filler, and the comment is represented by the weighted average of its words. The attention weights can be shown for a single comment, which makes the model partly explainable: we can point at the words it used.
+
+\subsubsection{Mathematical interpretation}
+
+Each word is mapped to a 128-dimensional vector $e_t$, learned during training. The forward LSTM reads $e_1, e_2, \ldots, e_n$ and produces hidden states $\overrightarrow{h}_t$; the backward LSTM reads the same words in reverse and produces $\overleftarrow{h}_t$. The two are concatenated at each position:
+
+\[
+h_t = [\overrightarrow{h}_t; \overleftarrow{h}_t]
+\]
+
+where $[\cdot;\cdot]$ means concatenation, so each $h_t$ has 256 numbers and carries the context of the whole comment around word $t$. Attention scores each position:
+
+\[
+u_t = \tanh(W_a h_t + b_a), \qquad
+\alpha_t = \frac{\exp(v^T u_t)}{\sum_{s} \exp(v^T u_s)}
+\]
+
+where $W_a$, $b_a$ and $v$ are learned, and $\alpha_t$ is the attention weight of word $t$: the weights sum to 1 over the comment, so they say how much of the model's attention each word gets. The comment vector is the weighted sum:
+
+\[
+c = \sum_t \alpha_t h_t
+\]
+
+and a final linear layer with a sigmoid turns $c$ into six probabilities, one per label. The model has 2,859,014 parameters. The attention weights $\alpha_t$ are returned with every prediction, so a single comment can be explained word by word.
+
+\subsubsection{Coding logic}
+
+The code is \texttt{models/bilstm\_attention.py}. The embedding layer (20,002 $\times$ 128) is learned from scratch. A two-layer bidirectional LSTM with hidden size 128 per direction feeds an additive attention layer (the equations above), then dropout 0.3, then a linear layer to six logits. Training is in \texttt{src/train\_deep.py} with the same settings as the CNN: Adam, learning rate $10^{-3}$, batch 128, three epochs, maximum length 80 words, early stopping with patience 2.
+
+\subsubsection{Why we used it}
+
+We used it because it is the strongest from-scratch architecture for this kind of problem: it reads in order, it reads both ways, and its attention picks out the words that matter. It is also the model whose decisions can be shown: for any comment we can list the words with the highest attention weights and check whether the model is looking at the insult or at something irrelevant.
+
+\subsection{How BERT and MuRIL differ from our own models}
+
+This section is descriptive only. No BERT or MuRIL model was trained in this project, and no BERT or MuRIL score appears anywhere in this report. The difference is about where the knowledge comes from.
+
+Our three models start from random weights and learn everything from our 276,573 comments. Their vocabulary is our own (20,002 tokens, built from our training split), their word vectors are learned from our data, and they know nothing about any text they were not trained on. That is what makes them ours, and it is also their limit: with 60,000 training rows and three epochs, they see far less language than a pretrained model has seen.
+
+BERT (Devlin et al., 2018) is a transformer encoder pretrained on BooksCorpus and English Wikipedia (about 3.3 billion words) with two tasks: masked-language modelling (guess a hidden word from its context) and next-sentence prediction. MuRIL (Khanuja et al., 2021) is the same idea trained for Indian languages: 17 languages, including Hindi in Devanagari and in Roman script, with both masked-language modelling and a translation task. A pretrained model therefore arrives already knowing the language --- the words, the grammar, the common phrases --- and fine-tuning only teaches it the six labels. That is why published MuRIL results on Hinglish hate speech (macro-F1 around 0.55--0.65) are competitive with, and sometimes better than, from-scratch models trained on far less data.
+
+The differences, in one place, are:
+
+\begin{table}[H]
+\centering
+\caption{Our own models versus BERT / MuRIL. The pretrained column describes the approach, not a model we trained.}
+\label{tab:bert-diff}
+\begin{tabular}{@{}p{3.2cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Property} & \textbf{Our three models} & \textbf{BERT / MuRIL} \\
+\midrule
+Weights at the start & Random & Pretrained on billions of words \\
+Vocabulary & Our own, 20,002 tokens from our training data & Subword vocabulary (WordPiece), about 30,000--120,000 pieces \\
+Knows Hindi/Hinglish? & Only what is in our data & MuRIL: yes, trained on Indian languages \\
+Parameters & 2.7--2.9 million (deep models) & About 110 million (base) / 237 million (MuRIL) \\
+Training data & Our 276,573 comments & Pretraining corpus + our data for fine-tuning \\
+Runs on a laptop CPU? & Yes & Training: no, needs a GPU; inference: slowly \\
+Ours to show? & Yes, fully & No --- the weights belong to the pretraining \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The practical consequence is simple. A pretrained model is stronger, especially on rare labels and on languages with little labelled data, because it brings knowledge from outside. But its score is not our score: it measures the pretraining as much as it measures our work. That is why our report's results are the three own models, and why the MuRIL script (\texttt{src/train\_bert.py}) is kept only for a future GPU run, with its settings (batch 16, learning rate $2 \times 10^{-5}$, maximum length 128) documented in the code.
+
+\subsection{How the models were trained}
+
+\subsubsection{Our own vocabulary and tokenizer}
+
+The deep models do not use a library tokenizer. Our own tokenizer (\texttt{models/tokenizer.py}) splits the demojised text into tokens with three patterns: demojised emoji (\texttt{:knife:}), Latin words and numbers, and Devanagari characters. The vocabulary is built from the training split only, keeping words that appear at least five times: 234,944 distinct tokens in the training data, of which 20,002 made it into the vocabulary (including the special tokens for padding and unknown words). Building the vocabulary from training data only is what keeps the test split honest: no test word can leak into the vocabulary.
+
+\subsubsection{The loss: masked, and weighted}
+
+All three deep models are trained with binary cross-entropy with logits, but with two changes. First, the loss is \textbf{masked}: a label value of $-1$ contributes zero to the loss, so unknown labels never teach the model anything. Second, each label gets a positive weight equal to the ratio of negative to positive rows for that label, \textbf{clipped to the range 1 to 20}. Without clipping, the threat weight would be about 300 and would dominate training; with clipping, the rare labels count more but cannot take over. For one label, the loss on a known row is
+
+\[
+\mathcal{L} = -\Big[w \cdot y \log \sigma(z) + (1 - y) \log (1 - \sigma(z))\Big]
+\]
+
+where $z$ is the model's score, $y$ is the true label (0 or 1), $\sigma$ is the sigmoid, and $w$ is the clipped positive weight for that label. Rows with $y = -1$ contribute 0.
+
+\subsubsection{Training settings}
+
+The TF-IDF model trained on the full training split (218,116 rows) in about two minutes. The deep models trained on a stratified 60,000-row subsample of the training split (by language and toxic), because we had no GPU: three epochs, batch size 128, Adam with learning rate $10^{-3}$, maximum length 80 words, embedding size 128, hidden size 128, dropout 0.3, early stopping with patience 2 on validation macro-F1 at threshold 0.5. The CNN's training loss fell 0.579 $\rightarrow$ 0.365 $\rightarrow$ 0.279 across the three epochs, and its validation macro-F1 at 0.5 rose 0.247 $\rightarrow$ 0.316 $\rightarrow$ 0.365. The BiLSTM's loss fell 0.588 $\rightarrow$ 0.380 $\rightarrow$ 0.325, and its validation macro-F1 at 0.5 rose 0.314 $\rightarrow$ 0.347 $\rightarrow$ 0.349. The full-data deep run is a GPU job, and the command for it is in \texttt{run\_models.md}. Nothing about the subsample is hidden: every result table in Chapters 7 and 8 says how many rows each model trained on.
+
+\clearpage
+\section{Results for Each Model}
+
+This chapter gives the results for each of the three models on the test split (31,193 rows), with the thresholds tuned on validation. Every number was computed from the saved probabilities (\texttt{outputs/proba\_*.npy}) and checked: the macro-F1 values were recomputed independently from the probabilities and match the stored results to four decimal places. The support column (n\_pos) is the number of truly positive rows for that label in the test split; it is the same for all three models, because it depends only on the labels.
+
+\subsection{TF-IDF with logistic regression}
+
+Table~\ref{tab:res-tfidf} gives the TF-IDF results. It is the best model on every overall score: test macro-F1 0.633, micro-F1 0.731, Hamming loss 0.045. Its best labels are obscene (F1 0.755) and toxic (0.747); its worst are severe toxic (0.460) and threat (0.470), which have only 183 and 60 positive rows in the test split, so those two scores are noisy and should not be over-read. Note the pattern in the toxic row: recall 0.843 against precision 0.672. The model catches 84 per cent of toxic comments and over-flags in return: of the 3,048 clean comments it flagged as toxic, many are borderline cases. For a moderation aid that is the safer direction; for automatic removal it would not be.
+
+\begin{table}[H]
+\centering
+\caption{TF-IDF + logistic regression: test results at validation-tuned thresholds. Trained on the full 218,116 training rows.}
+\label{tab:res-tfidf}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Label} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Threshold} & \textbf{n\_pos} \\
+\midrule
+toxic & 0.672 & 0.843 & 0.747 & 0.60 & 7,394 \\
+severe toxic & 0.403 & 0.536 & 0.460 & 0.95 & 183 \\
+obscene & 0.799 & 0.716 & 0.755 & 0.85 & 1,439 \\
+threat & 0.431 & 0.517 & 0.470 & 0.90 & 60 \\
+insult & 0.682 & 0.716 & 0.699 & 0.80 & 1,555 \\
+identity hate & 0.629 & 0.711 & 0.668 & 0.85 & 661 \\
+\midrule
+\textbf{Macro-F1} & & & \textbf{0.633} & & \\
+\textbf{Micro-F1} & & & \textbf{0.731} & & \\
+\textbf{Hamming loss} & & & \textbf{0.045} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cm_tfidf.png}
+\caption{TF-IDF + logistic regression: confusion matrices on the test split, one panel per label, at the tuned thresholds. The toxic panel shows the pattern clearly: 6,231 caught of 7,394 toxic comments, against 3,048 false alarms. The threat panel shows the small-support problem: only 60 truly threatening comments in the whole test split.}
+\label{fig:cm-tfidf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{roc_tfidf.png}
+\caption{TF-IDF + logistic regression: ROC curves on the test split. The curves sit well above the chance diagonal; the exact AUC values are in the legend.}
+\label{fig:roc-tfidf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{pr_tfidf.png}
+\caption{TF-IDF + logistic regression: precision-recall curves on the test split, with average precision (AP) and the base rate in the legend. Threat and severe toxic have low base rates, so their curves start low.}
+\label{fig:pr-tfidf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{f1_threshold_tfidf.png}
+\caption{TF-IDF + logistic regression: F1 against threshold on the validation split, with the chosen threshold marked in red. This is the figure that shows how the thresholds in Table~\ref{tab:res-tfidf} were picked. Severe toxic needs a threshold of 0.95: at 0.5 it over-flags badly.}
+\label{fig:f1t-tfidf}
+\end{figure}
+
+On the per-language toxic scores (Table~\ref{tab:lang-tfidf}) the model reaches F1 0.752 in English, 0.652 in Hindi and 0.820 in Hinglish. The Hinglish number looks strongest, but it must not be over-claimed: most Hinglish training data is synthetic PRISM, so the test Hinglish rows resemble the training rows more than real YouTube Hinglish would. On the emoji-only HatemojiCheck set (3,928 rows) it scores toxic F1 0.789, with precision 0.715 and recall 0.881: it catches almost nine in ten emoji-toxic comments.
+
+\begin{table}[H]
+\centering
+\caption{TF-IDF + logistic regression: toxic F1 by language on the test split, and on HatemojiCheck.}
+\label{tab:lang-tfidf}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Toxic F1} & \textbf{Rows} \\
+\midrule
+English & 0.752 & 28,245 \\
+Hindi & 0.652 & 1,558 \\
+Hinglish & 0.820 & 1,390 \\
+HatemojiCheck (emoji only) & 0.789 & 3,928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{CNN}
+
+Table~\ref{tab:res-cnn} gives the CNN results: test macro-F1 0.576, micro-F1 0.681, Hamming loss 0.052. It is below the TF-IDF model on every overall score and on five of the six labels. Its best label is obscene (0.719); its worst is threat (0.364), where precision falls to 0.313: two of every three comments it flags as threats are not threats. The CNN trained on 60,000 rows for three epochs, against the TF-IDF model's 218,116 rows, so the comparison is not between equals; Chapter 8 discusses what the gap does and does not prove.
+
+\begin{table}[H]
+\centering
+\caption{CNN: test results at validation-tuned thresholds. Trained on a stratified 60,000-row subsample, 3 epochs.}
+\label{tab:res-cnn}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Label} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Threshold} & \textbf{n\_pos} \\
+\midrule
+toxic & 0.661 & 0.734 & 0.696 & 0.70 & 7,394 \\
+severe toxic & 0.336 & 0.552 & 0.417 & 0.70 & 183 \\
+obscene & 0.731 & 0.707 & 0.719 & 0.85 & 1,439 \\
+threat & 0.313 & 0.433 & 0.364 & 0.60 & 60 \\
+insult & 0.627 & 0.706 & 0.664 & 0.80 & 1,555 \\
+identity hate & 0.590 & 0.599 & 0.595 & 0.85 & 661 \\
+\midrule
+\textbf{Macro-F1} & & & \textbf{0.576} & & \\
+\textbf{Micro-F1} & & & \textbf{0.681} & & \\
+\textbf{Hamming loss} & & & \textbf{0.052} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cm_cnn.png}
+\caption{CNN: confusion matrices on the test split, at the tuned thresholds. The threat panel is the weakest in the project: 26 of 60 threats caught, against 57 false alarms.}
+\label{fig:cm-cnn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{roc_cnn.png}
+\caption{CNN: ROC curves on the test split.}
+\label{fig:roc-cnn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{pr_cnn.png}
+\caption{CNN: precision-recall curves on the test split.}
+\label{fig:pr-cnn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{f1_threshold_cnn.png}
+\caption{CNN: F1 against threshold on the validation split, with the chosen threshold marked in red.}
+\label{fig:f1t-cnn}
+\end{figure}
+
+Per language, the CNN scores toxic F1 0.688 in English, 0.646 in Hindi and 0.797 in Hinglish (Table~\ref{tab:lang-cnn}). On HatemojiCheck it scores toxic F1 0.718, with precision 0.747 and recall 0.692: unlike the TF-IDF model, which over-flags emoji comments, the CNN under-flags them.
+
+\begin{table}[H]
+\centering
+\caption{CNN: toxic F1 by language on the test split, and on HatemojiCheck.}
+\label{tab:lang-cnn}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Toxic F1} & \textbf{Rows} \\
+\midrule
+English & 0.688 & 28,245 \\
+Hindi & 0.646 & 1,558 \\
+Hinglish & 0.797 & 1,390 \\
+HatemojiCheck (emoji only) & 0.718 & 3,928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{BiLSTM with attention}
+
+Table~\ref{tab:res-bilstm} gives the BiLSTM results: test macro-F1 0.574, micro-F1 0.689, Hamming loss 0.051. It is essentially tied with the CNN overall, slightly ahead on micro-F1 and on obscene (0.735, its best label), and clearly worst on threat (0.303, precision 0.250: three of every four flagged threats are false alarms). Its toxic recall (0.761) is the highest of the two deep models, but its toxic precision (0.652) is the lowest: it catches more and over-flags more.
+
+\begin{table}[H]
+\centering
+\caption{BiLSTM + attention: test results at validation-tuned thresholds. Trained on a stratified 60,000-row subsample, 3 epochs.}
+\label{tab:res-bilstm}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Label} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Threshold} & \textbf{n\_pos} \\
+\midrule
+toxic & 0.652 & 0.761 & 0.702 & 0.65 & 7,394 \\
+severe toxic & 0.375 & 0.530 & 0.439 & 0.90 & 183 \\
+obscene & 0.725 & 0.745 & 0.735 & 0.90 & 1,439 \\
+threat & 0.250 & 0.383 & 0.303 & 0.80 & 60 \\
+insult & 0.668 & 0.700 & 0.684 & 0.90 & 1,555 \\
+identity hate & 0.549 & 0.616 & 0.581 & 0.90 & 661 \\
+\midrule
+\textbf{Macro-F1} & & & \textbf{0.574} & & \\
+\textbf{Micro-F1} & & & \textbf{0.689} & & \\
+\textbf{Hamming loss} & & & \textbf{0.051} & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cm_bilstm.png}
+\caption{BiLSTM + attention: confusion matrices on the test split, at the tuned thresholds. The obscene panel is its strongest (1,072 of 1,439 caught); the threat panel is its weakest (23 of 60 caught, 69 false alarms).}
+\label{fig:cm-bilstm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{roc_bilstm.png}
+\caption{BiLSTM + attention: ROC curves on the test split.}
+\label{fig:roc-bilstm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{pr_bilstm.png}
+\caption{BiLSTM + attention: precision-recall curves on the test split.}
+\label{fig:pr-bilstm}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{f1_threshold_bilstm.png}
+\caption{BiLSTM + attention: F1 against threshold on the validation split, with the chosen threshold marked in red. Four of its six thresholds sit at 0.90: the model is cautious, and its probabilities run high on clean comments.}
+\label{fig:f1t-bilstm}
+\end{figure}
+
+Per language, the BiLSTM scores toxic F1 0.697 in English, 0.642 in Hindi and 0.796 in Hinglish (Table~\ref{tab:lang-bilstm}). On HatemojiCheck it scores toxic F1 0.737, with precision 0.727 and recall 0.747.
+
+\begin{table}[H]
+\centering
+\caption{BiLSTM + attention: toxic F1 by language on the test split, and on HatemojiCheck.}
+\label{tab:lang-bilstm}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Set} & \textbf{Toxic F1} & \textbf{Rows} \\
+\midrule
+English & 0.697 & 28,245 \\
+Hindi & 0.642 & 1,558 \\
+Hinglish & 0.796 & 1,390 \\
+HatemojiCheck (emoji only) & 0.737 & 3,928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Comparison of the Models}
+
+\subsection{The comparison in one table}
+
+Table~\ref{tab:compare} puts the three models side by side on the test split. The headline is that the simplest model wins: TF-IDF with logistic regression beats both deep models on macro-F1 (0.633 against 0.576 and 0.574), on micro-F1 (0.731 against 0.681 and 0.689) and on Hamming loss (0.045 against 0.052 and 0.051). Figure~\ref{fig:cmp-overall} shows the same comparison as bars.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of the three own models on the test split (31,193 rows). TF-IDF trained on 218,116 rows; CNN and BiLSTM on a 60,000-row subsample, 3 epochs each.}
+\label{tab:compare}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Macro-F1} & \textbf{Micro-F1} & \textbf{Hamming loss} & \textbf{Train rows} \\
+\midrule
+TF-IDF + logistic regression & \textbf{0.633} & \textbf{0.731} & \textbf{0.045} & 218,116 \\
+CNN & 0.576 & 0.681 & 0.052 & 60,000 \\
+BiLSTM + attention & 0.574 & 0.689 & 0.051 & 60,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cmp_overall.png}
+\caption{Overall test scores for the three models. Left: macro-F1 and micro-F1 (higher is better). Right: Hamming loss (lower is better). TF-IDF leads on all three.}
+\label{fig:cmp-overall}
+\end{figure}
+
+\subsection{Per label}
+
+Figure~\ref{fig:cmp-label} compares the models label by label. TF-IDF leads on five of the six labels; the only label where a deep model leads is none --- the BiLSTM's obscene F1 (0.735) is still below the TF-IDF model's 0.755. The gap is largest on identity hate (0.668 against 0.595 and 0.581) and smallest on severe toxic, where all three are poor (0.460, 0.417, 0.439). Two patterns hold for all three models: obscene and toxic are the easiest labels, and threat and severe toxic are the hardest, which follows directly from their support (1,439 and 7,394 positives against 60 and 183).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cmp_f1_by_label.png}
+\caption{Per-label F1 on the test split for the three models. TF-IDF leads on five of six labels; all three models are worst on threat and severe toxic, the two rarest labels.}
+\label{fig:cmp-label}
+\end{figure}
+
+\subsection{Per language}
+
+Figure~\ref{fig:cmp-lang} compares toxic F1 by language. All three models show the same ordering: Hinglish highest (0.820, 0.797, 0.796), English in the middle (0.752, 0.688, 0.697), Hindi lowest (0.652, 0.646, 0.642). The ordering is the same because it is a property of the data, not of the models: Hindi has the least training data of the three (12,457 training rows against 194,536 English), and Hinglish's test rows resemble its synthetic training data. The honest reading is that Hindi is our weakest language and the one that most needs more real data, and that the Hinglish scores are the least trustworthy of the three.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{cmp_language.png}
+\caption{Toxic F1 by language on the test split for the three models. Test rows: English 28,245, Hindi 1,558, Hinglish 1,390. All three models rank the languages the same way, which points at the data, not at any one model.}
+\label{fig:cmp-lang}
+\end{figure}
+
+\subsection{Why the simple model wins}
+
+The result surprises people who expect deep models to win, so we explain it carefully. First, the comparison is not between equals: the TF-IDF model trained on 218,116 rows and the deep models on 60,000, for three epochs, with comments cut to 80 words. A full-data, longer deep run on a GPU would close some of the gap, and the command for it is in \texttt{run\_models.md}. Second, the signal in this data is mostly word-level: a comment is toxic because it contains certain words, and TF-IDF with bigrams captures that directly, while the deep models must learn the same words through an embedding and three epochs of training. Third, the deep models' advantage --- word order and context --- matters less here than in tasks like translation, because toxicity rarely depends on word order. The CNN and the BiLSTM are essentially tied (0.576 against 0.574), which supports that reading: neither architecture's special strength shows up in the scores.
+
+None of this means the deep models are useless. They are the models that can improve: more data, more epochs and longer inputs would help them, while the TF-IDF model is already at its ceiling. But on the data and the compute we had, the simple model is the best model, and we report it as such.
+
+\subsection{Where the comparison with BERT and MuRIL stands}
+
+For completeness we state where the pretrained comparison stands, descriptively. Published MuRIL results on Hinglish hate speech are around macro-F1 0.55--0.65, which is in the same range as our models' macro-F1 of 0.57--0.63. A fine-tuned MuRIL would probably beat our models on Hindi and on the rare labels, because it brings knowledge of Indian languages from pretraining, and because it reads subwords, so it handles the many spellings of Hinglish words better than our word-level vocabulary. But no MuRIL number exists for our dataset, because the model was not trained here: the download completed and the full-precision run was killed by the machine running out of memory, and the retry was stopped by us. We do not estimate what its score would have been, and no number in this report is a MuRIL number. The comparison is therefore a statement about approaches, not about measured scores, and it belongs in this section rather than in the results chapter.
+
+\clearpage
+\section{The Website}
+
+\subsection{What it does}
+
+The website puts the three trained models behind a single page. The user pastes a YouTube link and a maximum number of comments (default 200, maximum 500), clicks Analyse, and gets three things: a results page with one summary card per model and a table of every comment with each model's verdict; one CSV file per model, listing the toxic comments with username and time; and a standalone HTML report with charts showing how many toxic comments each model found. The design is deliberately minimal: one headline, one input, one button, and the three model cards (Figure~\ref{fig:web-home}).
+
+\subsection{How it works without an API key}
+
+We have no YouTube API key, so the website does not use the YouTube Data API. It uses yt-dlp, which reads the public video page the way a browser does and extracts the top-level comments, with the author's username, the published time, the text and the like count. No account, no key and no login are needed. The comments are top-level only, in YouTube's ``top comments'' order; replies are not fetched. Fetching is the slowest step and the most fragile: from a datacentre IP YouTube sometimes answers with a bot challenge (``Sign in to confirm you're not a bot''), so the fetcher tries the Android player client first and retries once. On a home connection it is more reliable, and when it fails the site shows the error plainly instead of pretending.
+
+Scoring reuses the project's own scoring code (\texttt{src/predict.py}) by importing it, not by rewriting it, so the website scores exactly what the report scores. The three models load once into memory (about 30--60 seconds on first use) and stay loaded. Progress is shown live: fetching comments, loading models, scoring TF-IDF, scoring CNN, scoring BiLSTM, done. The CSV files have the columns username, published time, comment text, toxic probability, predicted labels and model, and only toxic comments are listed. The HTML report is a single file with Chart.js inlined into it, so it opens offline and needs no internet connection to show its charts.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{website_home.png}
+\caption{The website home page: one input for the video link, one number for the maximum comments, one button. The three model cards show the test macro-F1 of each model, and the footer states that the models are our own and that no BERT or MuRIL is used.}
+\label{fig:web-home}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{website_results.png}
+\caption{The results page for the Despacito test: one summary card per model (toxic count, toxic rate, average toxic probability), a table of the comments with each model's verdict, and download buttons for the three CSV files, the zip and the HTML report.}
+\label{fig:web-results}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{website_report.png}
+\caption{The standalone HTML report generated for the Despacito test, with bar charts of the toxic comments found by each model. The report is one file with the chart library inlined, so it opens offline.}
+\label{fig:web-report}
+\end{figure}
+
+\subsection{The live test on a real video}
+
+We tested the website end to end on a real video, twice, through the site's own code: Luis Fonsi, ``Despacito ft.\ Daddy Yankee'' (\url{https://www.youtube.com/watch?v=kJQP7kiw5Fk}), asking for 100 comments. Both runs fetched the same 98 top-level comments and produced identical counts. Table~\ref{tab:despacito} gives the results.
+
+\begin{table}[H]
+\centering
+\caption{Live website test: 98 comments from ``Despacito'', scored by all three models.}
+\label{tab:despacito}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Toxic found} & \textbf{Toxic rate} & \textbf{Average toxic probability} \\
+\midrule
+TF-IDF + logistic regression & 16 & 16.3 per cent & 0.35 \\
+CNN & 12 & 12.2 per cent & 0.43 \\
+BiLSTM + attention & 33 & 33.7 per cent & 0.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The disagreement between the models is the finding, and we report it honestly rather than smoothing it over. Despacito's audience is global, and many of its comments are in Spanish, Portuguese or Slovenian --- languages our models were never trained on. Comments flagged as toxic include five heart emoji in a row (TF-IDF 0.61), ``ate o momento 9,1 B, marca historica'' (Portuguese, 0.67) and ``tole je pa res dober video 3'' (Slovenian, 0.88). These are almost certainly false positives: a comment made mostly of unknown tokens scores oddly, because the model has no evidence either way. The BiLSTM's 33.7 per cent is therefore almost certainly not ``a third of the comments are toxic''; it is mostly the model guessing on languages it does not know. The website works as built --- it fetched, scored, and produced the CSVs and the report, all verified --- but the models only know English, Hindi and Hinglish, and the report must say so wherever the website's numbers appear.
+
+\subsection{How to run it}
+
+From the project folder, with the virtual environment activated:
+
+\begin{lstlisting}
+cd website
+python app.py
+\end{lstlisting}
+
+Then open \url{http://127.0.0.1:5000} in a browser. Stop the server with Ctrl+C. The full setup commands for a Windows laptop, including the virtual environment and the CPU-only PyTorch install, are in \texttt{run\_models.md}.
+
+\clearpage
+\section{Challenges, Limitations and Future Work}
+
+\subsection{Challenges}
+
+The first challenge was the data itself: five sources with five label schemes, one of them synthetic, one of them with the wrong columns in its file, and one of them gated behind a login. Mapping them onto one scheme without inventing labels took most of the early work, and the $-1$ rule (Chapter 3.3) is the result.
+
+The second challenge was compute. The machine has no GPU and about 1 GB of free memory at the time we worked. The full-precision MuRIL run needed about 4 GB and was killed by the system; the memory-light retry was stopped by us. The deep models therefore trained on a 60,000-row subsample, and the full-data deep run is left as a GPU job.
+
+The third challenge was YouTube itself. Fetching comments from a datacentre IP is unreliable: YouTube's bot challenge blocked the first attempts, and the fix (Android player client first, plus a retry) is a workaround, not a guarantee.
+
+The fourth challenge was our own bug: the emoji column silently emptied by a type test that failed after a Parquet round-trip (Chapter 3.7). It was caught only because the emoji counts and the emoji lists disagreed. It is a reminder that a pipeline that runs without errors is not a pipeline that is correct.
+
+\subsection{Limitations}
+
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{The deep models saw less data.} TF-IDF trained on 218,116 rows; the CNN and BiLSTM on 60,000 rows for three epochs, with comments cut to 80 words. The comparison in Chapter 8 is therefore not between equals.
+    \item \textbf{Threat and severe toxic are barely measurable.} With 60 and 183 positive rows in the test split, their F1 scores (0.30--0.47) are noisy, and small changes in the threshold move them a lot.
+    \item \textbf{Hindi is the weakest language.} It has the least training data (12,457 rows) and the lowest toxic F1 on all three models (0.64--0.65).
+    \item \textbf{Hinglish scores are likely optimistic.} Most Hinglish training data is synthetic PRISM, so the test rows resemble the training rows more than real YouTube Hinglish would.
+    \item \textbf{Emoji learning is English-only.} Only 9 Hindi or Hinglish rows in the whole database contain an emoji.
+    \item \textbf{The website only knows three languages.} Comments in Spanish, Portuguese or any other language are scored anyway, and mostly wrongly, as the Despacito test showed. The site does not warn about this yet.
+    \item \textbf{The website fetches top-level comments only.} Replies are not fetched, and the maximum is 500 comments.
+    \item \textbf{No MuRIL or BERT score exists for this dataset.} The pretrained comparison in this report is descriptive, not measured.
+\end{enumerate}
+
+\subsection{Future work}
+
+The next steps, in the order we would do them, are: train the deep models on the full 218,116 rows on a GPU, with more epochs and a longer maximum length, and measure whether the gap to TF-IDF closes; fine-tune MuRIL on our data on a GPU and report its measured scores on the same test split, so that the comparison in Section 6.4 becomes a measured one instead of a descriptive one; collect real Hinglish YouTube comments to replace the synthetic PRISM portion, and more Hindi data, since Hindi is the weakest language; add a language check to the website so that comments in languages the models do not know are marked as unscored instead of being scored anyway; and add an emoji-aware feature, such as an embedding for demojised emoji tokens, so that the models can use emoji in Hinglish as well as in English.
+
+\clearpage
+\section{Conclusion}
+
+We set out to answer one narrow question: given a YouTube comment in English, Hindi or Hinglish, which of six kinds of toxicity does it carry? We built one database of 276,573 comments from five public sources, with one cleaning rule and one labelling scheme, and we studied it before training anything. We trained three of our own models on it, from random weights, and measured them honestly on a test split they never saw. The simplest model won: TF-IDF with logistic regression reached test macro-F1 0.633, against 0.576 for the CNN and 0.574 for the BiLSTM with attention. All three models are best on obscene and toxic comments, worst on threat and severe toxic, and weakest in Hindi; the Hinglish scores look strongest but rest largely on synthetic training data. We built a website that takes a YouTube link, fetches the public comments without an API key, scores them with all three models, and returns one CSV per model and an HTML report with charts --- and we tested it on a real video, where the models' disagreement on Spanish and Portuguese comments shows exactly where they stop knowing what they are doing. A pretrained MuRIL model was prepared as a comparison only and was not trained here, and this report contains no MuRIL score. The work is complete as a system --- data, models, evaluation and website --- and its limits are stated in the same pages as its results, so that the next person to work on it knows what to fix first.
+
+\clearpage
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{enumerate}[label={[\arabic*]}]
+    \item Jigsaw Toxic Comment Classification Challenge. Kaggle, 2018. \url{https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge}
+    \item Kirk, H., Birhane, A., Vidgen, B. and Derczynski, L. Hatemoji: A Test Suite and Adversarially-Generated Dataset for Benchmarking and Detecting Emoji-Based Hate. arXiv:2108.05921, 2021.
+    \item Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. arXiv:1810.04805, 2018.
+    \item Khanuja, S. et al. MuRIL: Multilingual Representations for Indian Languages. arXiv:2103.10730, 2021.
+    \item Kim, Y. Convolutional Neural Networks for Sentence Classification. arXiv:1408.5882, 2014.
+    \item Bahdanau, D., Cho, K. and Bengio, Y. Neural Machine Translation by Jointly Learning to Align and Translate. arXiv:1409.0473, 2014.
+    \item Hochreiter, S. and Schmidhuber, J. Long Short-Term Memory. Neural Computation, 9(8), 1997.
+    \item Mandl, T. et al. Overview of the HASOC Track at FIRE 2019: Hate Speech and Offensive Content Identification in Indo-European Languages. FIRE 2019.
+    \item PRISM: Code-Mixed Hinglish Hate Speech Detection Dataset. Kaggle. (Kaggle flags this dataset as synthetically generated.)
+    \item MC-Hinglish 1.0: Hinglish Cyberbullying Dataset. Hugging Face.
+\end{enumerate}
+
+\clearpage
+\section*{Appendix A: Glossary}
+\addcontentsline{toc}{section}{Appendix A: Glossary}
+
+\begin{description}
+    \item[Multi-label classification] One comment can carry several labels at once (for example toxic and obscene), so the model makes six separate yes-or-no decisions per comment.
+    \item[TF-IDF] Term frequency--inverse document frequency: a way of turning text into numbers, where a word scores high if it is frequent in this comment but rare in the whole dataset.
+    \item[Logistic regression] A linear model that turns a weighted sum of features into a probability with the sigmoid function.
+    \item[CNN] Convolutional neural network: a model that slides filters over short windows of words to find phrases.
+    \item[LSTM] Long short-term memory: a recurrent network that reads words in order and keeps a memory of what it has read.
+    \item[BiLSTM] Bidirectional LSTM: two LSTMs, one reading forwards and one reading backwards, so each word is understood in both directions of context.
+    \item[Attention] A mechanism that gives each word a weight, so the model can say which words it used for its decision.
+    \item[Demojised text] Text in which each emoji is spelled out as a word (a knife becomes \texttt{:knife:}), so a word-only model can read it.
+    \item[Hinglish] Hindi written in Roman letters, often mixed with English words in the same sentence.
+    \item[Macro-F1] The plain average of the six per-label F1 scores; every label counts equally.
+    \item[Micro-F1] F1 computed after pooling all predictions; common labels dominate.
+    \item[Hamming loss] The share of individual label decisions that are wrong; lower is better.
+    \item[ROC-AUC] The area under the ROC curve; 1.0 is perfect and 0.5 is guessing.
+    \item[Average precision] The average of precision over recall thresholds; the better score when positives are rare.
+    \item[Threshold] The probability above which a label is predicted as present; each label has its own.
+    \item[$-1$] In our database, ``this source never labelled this column''; it is not 0 and is masked out of training and evaluation.
+    \item[yt-dlp] A tool that reads public YouTube pages and extracts video and comment data without an API key.
+    \item[Flask] A Python web framework, used for the website.
+    \item[Parquet] A fast columnar file format for tables, used for the working copy of the database.
+    \item[SQLite] A small file-based database, used for the auditable copy of the database.
+\end{description}
+
+\clearpage
+\section*{Appendix B: Project Repository}
+\addcontentsline{toc}{section}{Appendix B: Project Repository}
+
+The project lives in the folder \texttt{youtube-toxicity/}. The full run commands for a Windows laptop are in \texttt{run\_models.md}; the commands below are the same ones, in short.
+
+\begin{table}[H]
+\centering
+\caption{Repository layout.}
+\label{tab:repo}
+\begin{tabular}{@{}lp{10cm}@{}}
+\toprule
+\textbf{Path} & \textbf{What it is} \\
+\midrule
+\texttt{README.md} & Project overview, results, honest limitations. \\
+\texttt{run\_models.md} & PowerShell commands for a Windows laptop. \\
+\texttt{requirements.txt} & Python packages (torch CPU, transformers, Flask, yt-dlp, Matplotlib). \\
+\texttt{src/download\_data.py} & Downloads the 12 raw files. \\
+\texttt{src/common.py} & The cleaning rules shared by all datasets. \\
+\texttt{src/01\_preprocess\_jigsaw.py} & Cleans Jigsaw (English). \\
+\texttt{src/02\_preprocess\_hinglish.py} & Cleans PRISM, MC-Hinglish, HASOC Hindi. \\
+\texttt{src/03\_preprocess\_emoji.py} & Cleans HatemojiBuild and HatemojiCheck. \\
+\texttt{src/04\_combine\_unified\_db.py} & Combines everything into one database. \\
+\texttt{src/fix\_emoji\_list.py} & Repairs the emoji column (Chapter 3.7). \\
+\texttt{src/eda.py} & EDA: 17 figures + correlation matrices. \\
+\texttt{src/results\_figures.py} & Per-model result figures (Chapter 7). \\
+\texttt{src/comparison\_figures.py} & Model-comparison figures (Chapter 8). \\
+\texttt{src/run\_all.py} & Runs the whole data pipeline in one command. \\
+\texttt{src/build\_vocab.py} & Builds our own 20,002-token vocabulary. \\
+\texttt{src/train\_tfidf.py} & Trains TF-IDF + logistic regression. \\
+\texttt{src/train\_deep.py} & Trains the CNN and the BiLSTM. \\
+\texttt{src/train\_bert.py} & MuRIL script (Colab GPU only; not run here). \\
+\texttt{src/evaluate.py} & Shared evaluation (thresholds, per-language, HatemojiCheck). \\
+\texttt{src/compare\_results.py} & The comparison table. \\
+\texttt{src/predict.py} & Scores new comments with a trained model. \\
+\texttt{src/run\_training.py} & Runs vocabulary, TF-IDF, deep and BERT steps in order. \\
+\texttt{models/} & Model code + our vocabulary + the trained model files. \\
+\texttt{data/unified/} & The combined database (Parquet + SQLite + splits). \\
+\texttt{outputs/} & Stats, results, probabilities and all figures. \\
+\texttt{website/} & The Flask website (app, fetcher, report, templates, static). \\
+\texttt{report/} & This report (LaTeX source + figures). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Run the data pipeline: \texttt{python src\textbackslash run\_all.py}. Run the EDA: \texttt{python src\textbackslash eda.py}. Train the models: \texttt{python src\textbackslash run\_training.py}. Score a comment: \texttt{python src\textbackslash predict.py --model tfidf\_lr --text "your comment here"}. Run the website: \texttt{cd website} then \texttt{python app.py}.
+
+\end{document}

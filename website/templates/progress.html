@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Analysing… — Toxicity Analyser{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1 id="stage">Fetching comments…</h1>
+  <div class="bar"><div class="fill" id="fill" style="width:0%"></div></div>
+  <p class="sub"><span id="pct">0</span>% · <span id="detail">Starting up</span></p>
+  <p class="hint">Fetching a lot of comments takes a while — 5,000 comments can take a couple of minutes. The bar moves when fetching finishes.</p>
+  <div class="error" id="err" style="display:none"></div>
+  <p><a href="/" class="link">← Cancel and go back</a></p>
+</section>
+<script>
+const jobId = "{{ job.id }}";
+const steps = ["Fetching comments","Loading models","Scoring with TF-IDF + LR","Scoring with CNN","Scoring with BiLSTM + Attention","Checking emoji flags","Writing files","Done"];
+async function tick() {
+  try {
+    const r = await fetch(`/api/progress/${jobId}`);
+    const j = await r.json();
+    document.getElementById("stage").textContent = j.stage + (j.done && !j.error ? " ✓" : "…");
+    document.getElementById("fill").style.width = j.percent + "%";
+    document.getElementById("pct").textContent = j.percent;
+    document.getElementById("detail").textContent = j.stage;
+    if (j.done) {
+      if (j.error) {
+        const e = document.getElementById("err");
+        e.style.display = "block";
+        e.textContent = j.error;
+        document.getElementById("stage").textContent = "Something went wrong";
+      } else {
+        window.location.href = `/results/${jobId}`;
+      }
+      return;
+    }
+  } catch (e) { /* keep polling */ }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+{% endblock %}

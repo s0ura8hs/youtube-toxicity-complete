@@ -1,0 +1,26 @@
+# Render hosting for the Toxicity Analyser website (free tier).
+# How to use it: push this project to GitHub, then in Render click
+# New + > Web Service > pick the repo — Render reads this file and
+# fills in the build and start commands for you. No code changes needed.
+#
+# Why these exact commands:
+# - torch must come from the CPU index FIRST. requirements.txt lists
+#   plain `torch`, and on a server that would pull the huge CUDA build.
+#   Installing CPU torch first makes pip skip it later (it already
+#   satisfies torch>=2.0).
+# - gunicorn runs with 1 worker on purpose: jobs live in memory, so the
+#   progress page must hit the same worker that started the job.
+#   4 threads let it serve several requests at once on that worker.
+# - The website only needs src/ + models/ + website/. The 688 MB
+#   data/unified/ folder is NOT needed at runtime — .gitignore excludes
+#   it, so the GitHub repo stays small (~30 MB).
+services:
+  - type: web
+    name: youtube-toxicity-analyser
+    runtime: python
+    plan: free
+    buildCommand: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+    startCommand: cd website && gunicorn -w 1 --threads 4 --bind 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0

@@ -1,0 +1,78 @@
+{
+  "dataset": "jigsaw_2018",
+  "language": "english",
+  "train_raw_rows": 159571,
+  "train_clean_rows": 159349,
+  "train_dropped_empty": 7,
+  "train_dropped_duplicates": 215,
+  "test_raw_rows": 153164,
+  "test_withheld_labels_dropped": 89186,
+  "test_clean_rows": 63931,
+  "test_dropped_empty": 3,
+  "test_dropped_duplicates": 44,
+  "train_label_counts": {
+    "toxic": {
+      "0": 144088,
+      "1": 15261
+    },
+    "severe_toxic": {
+      "0": 157757,
+      "1": 1592
+    },
+    "obscene": {
+      "0": 150921,
+      "1": 8428
+    },
+    "threat": {
+      "0": 158874,
+      "1": 475
+    },
+    "insult": {
+      "0": 151492,
+      "1": 7857
+    },
+    "identity_hate": {
+      "0": 157949,
+      "1": 1400
+    }
+  },
+  "test_label_counts": {
+    "toxic": {
+      "0": 57843,
+      "1": 6088
+    },
+    "severe_toxic": {
+      "0": 63564,
+      "1": 367
+    },
+    "obscene": {
+      "0": 60242,
+      "1": 3689
+    },
+    "threat": {
+      "0": 63720,
+      "1": 211
+    },
+    "insult": {
+      "0": 60506,
+      "1": 3425
+    },
+    "identity_hate": {
+      "0": 63219,
+      "1": 712
+    }
+  },
+  "train_is_toxic_any": {
+    "toxic_any_1": 16190,
+    "toxic_any_0": 143159
+  },
+  "train_emoji": {
+    "rows_with_emoji": 1197,
+    "total_emoji": 1865
+  },
+  "notes": [
+    "Labels are 0/1, independent (multi-label).",
+    "Test rows with -1 labels were dropped, not treated as 0.",
+    "Emoji kept in text_clean; see text_demojized for the word form."
+  ]
+}
