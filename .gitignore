@@ -63,3 +63,6 @@ website/reports/
 
 # Temporary files
 *.tmp
+
+# Project report (kept outside the repository)
+report/

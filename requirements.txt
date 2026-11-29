@@ -1,4 +1,7 @@
 # YouTube Comment Toxicity — English + Hindi/Hinglish + Emoji
+# Always install the small CPU-only build of PyTorch (no GPU needed;
+# also keeps cloud installs like Azure App Service small and fast).
+--extra-index-url https://download.pytorch.org/whl/cpu
 # Install in a fresh venv:  python -m venv .venv && .venv/bin/pip install -r requirements.txt
 # Tested on Python 3.12, 2026-11-29. No torch / transformers needed for
 # preprocessing + combining — training is a later step.
@@ -7,7 +10,7 @@ pyarrow>=15
 datasets>=2.20
 huggingface_hub>=0.25
 emoji>=2.14
-scikit-learn>=1.5
+scikit-learn==1.9.1   # must match the version the saved TF-IDF model was trained with
 requests>=2.32
 openpyxl>=3.1   # only for the optional RCID .xlsx file
 # Training (Step 2) — CPU-only torch. Install torch FIRST from the CPU
