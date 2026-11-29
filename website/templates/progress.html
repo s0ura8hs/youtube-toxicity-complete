@@ -1,39 +1,119 @@
 {% extends "base.html" %}
-{% block title %}Analysing… — Toxicity Analyser{% endblock %}
+{% block title %}Analysing — Toxicity Analyser{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1 id="stage">Fetching comments…</h1>
-  <div class="bar"><div class="fill" id="fill" style="width:0%"></div></div>
-  <p class="sub"><span id="pct">0</span>% · <span id="detail">Starting up</span></p>
-  <p class="hint">Fetching a lot of comments takes a while — 5,000 comments can take a couple of minutes. The bar moves when fetching finishes.</p>
-  <div class="error" id="err" style="display:none"></div>
-  <p><a href="/" class="link">← Cancel and go back</a></p>
+{% set steps = [
+  ("Fetching comments", "Reading the public comments"),
+  ("Loading models", "First run after a restart takes longer"),
+  ("Scoring with TF-IDF + LR", ""),
+  ("Scoring with CNN", ""),
+  ("Scoring with BiLSTM + Attention", ""),
+  ("Checking emoji flags", "Emoji guard"),
+  ("Writing files", "CSVs and HTML report"),
+] %}
+<section class="run">
+  <div class="run-head enter" style="--i:0">
+    <h1 id="title">Analysing comments</h1>
+    <span class="run-time mono" id="elapsed" aria-label="Time elapsed">0:00</span>
+  </div>
+  <p class="run-url enter" style="--i:1">{{ job.url }} · up to {{ "{:,}".format(job.max_comments) }} comments</p>
+
+  <div class="meter enter" style="--i:2" role="progressbar" aria-label="Progress"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+    <div class="meter-fill" id="fill"></div>
+  </div>
+
+  <ol class="steps enter" style="--i:3" id="steps" aria-live="polite">
+    {% for name, note in steps %}
+    <li class="step" data-stage="{{ name }}">
+      <span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span>
+      <span>{{ name }}</span>
+      {% if note %}<span class="step-note">{{ note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+
+  <div class="alert" id="err" role="alert" hidden>
+    <svg class="icon"><use href="#i-alert"/></svg>
+    <span id="err-text"></span>
+  </div>
+
+  <p class="run-hint" id="hint">Large videos take longer: 5,000 comments can take a couple of minutes to fetch</p>
+  <div class="run-actions">
+    <a class="btn btn-quiet btn-sm" href="/" id="back">
+      <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+      <span id="back-label">Cancel</span>
+    </a>
+  </div>
+
+  <div class="ghost-grid" aria-hidden="true">
+    <div class="ghost"><i></i><i></i><i></i></div>
+    <div class="ghost"><i></i><i></i><i></i></div>
+    <div class="ghost"><i></i><i></i><i></i></div>
+  </div>
 </section>
+
 <script>
-const jobId = "{{ job.id }}";
-const steps = ["Fetching comments","Loading models","Scoring with TF-IDF + LR","Scoring with CNN","Scoring with BiLSTM + Attention","Checking emoji flags","Writing files","Done"];
-async function tick() {
-  try {
-    const r = await fetch(`/api/progress/${jobId}`);
-    const j = await r.json();
-    document.getElementById("stage").textContent = j.stage + (j.done && !j.error ? " ✓" : "…");
-    document.getElementById("fill").style.width = j.percent + "%";
-    document.getElementById("pct").textContent = j.percent;
-    document.getElementById("detail").textContent = j.stage;
-    if (j.done) {
-      if (j.error) {
-        const e = document.getElementById("err");
-        e.style.display = "block";
-        e.textContent = j.error;
-        document.getElementById("stage").textContent = "Something went wrong";
-      } else {
-        window.location.href = `/results/${jobId}`;
-      }
-      return;
+(function () {
+  var jobId = "{{ job.id }}";
+  var items = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var names = items.map(function (li) { return li.dataset.stage; });
+  var fill = document.getElementById("fill");
+  var meter = document.getElementById("meter");
+  var shown = 0;          // the bar never moves backward
+  var started = Date.now();
+
+  function clock() {
+    var s = Math.floor((Date.now() - started) / 1000);
+    document.getElementById("elapsed").textContent =
+      Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  var clockTimer = setInterval(clock, 1000);
+
+  function paint(stage, percent) {
+    var at = names.indexOf(stage);
+    if (stage === "Done") at = names.length;
+    if (at >= 0) {
+      items.forEach(function (li, i) {
+        li.classList.toggle("is-done", i < at);
+        li.classList.toggle("is-active", i === at);
+      });
     }
-  } catch (e) { /* keep polling */ }
-  setTimeout(tick, 1000);
-}
-tick();
+    shown = Math.max(shown, percent || 0);
+    fill.style.transform = "scaleX(" + shown / 100 + ")";
+    meter.setAttribute("aria-valuenow", shown);
+  }
+
+  function fail(message) {
+    clearInterval(clockTimer);
+    // The step that failed is the first one that never finished
+    var failed = items.filter(function (li) { return !li.classList.contains("is-done"); })[0];
+    items.forEach(function (li) { li.classList.remove("is-active"); });
+    if (failed) failed.classList.add("is-failed");
+    document.getElementById("title").textContent = "The analysis stopped";
+    document.getElementById("err-text").textContent = message;
+    document.getElementById("err").hidden = false;
+    document.getElementById("hint").hidden = true;
+    document.getElementById("back-label").textContent = "Try another video";
+    document.querySelector(".ghost-grid").hidden = true;
+  }
+
+  function tick() {
+    fetch("/api/progress/" + jobId)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.error && !j.done) { fail(j.error); return; }
+        paint(j.stage, j.percent);
+        if (j.done) {
+          if (j.error) { fail(j.error); return; }
+          document.getElementById("title").textContent = "Done, opening the results";
+          setTimeout(function () { window.location.href = "/results/" + jobId; }, 400);
+          return;
+        }
+        setTimeout(tick, 1000);
+      })
+      .catch(function () { setTimeout(tick, 2000); });
+  }
+  tick();
+})();
 </script>
 {% endblock %}

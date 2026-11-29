@@ -1,105 +1,204 @@
 {% extends "base.html" %}
-{% block title %}Results — Toxicity Analyser{% endblock %}
+{% block title %}{{ job.video.title }} — Toxicity Analyser{% endblock %}
 {% block content %}
-<section class="video">
-  <h1>{{ job.video.title }}</h1>
-  <p class="sub">{{ job.video.uploader }} · <a href="{{ job.video.url }}">{{ job.video.url }}</a><br>
-  {{ job.summaries.tfidf_lr.total }} comments analysed</p>
+{% set total = job.summaries.tfidf_lr.total %}
+
+{# Agreement: how many of the 3 models flag each comment, and the cleared count #}
+{% set ns = namespace(a0=0, a1=0, a2=0, a3=0, cleared=0, flagged=0) %}
+{% for r in job.rows %}
+  {% set n = (1 if r.models.tfidf_lr.toxic else 0) + (1 if r.models.cnn.toxic else 0) + (1 if r.models.bilstm.toxic else 0) %}
+  {% if n == 0 %}{% set ns.a0 = ns.a0 + 1 %}{% elif n == 1 %}{% set ns.a1 = ns.a1 + 1 %}{% elif n == 2 %}{% set ns.a2 = ns.a2 + 1 %}{% else %}{% set ns.a3 = ns.a3 + 1 %}{% endif %}
+  {% if n > 0 %}{% set ns.flagged = ns.flagged + 1 %}{% endif %}
+  {% if r.models.tfidf_lr.guard_cleared or r.models.cnn.guard_cleared or r.models.bilstm.guard_cleared %}{% set ns.cleared = ns.cleared + 1 %}{% endif %}
+{% endfor %}
+
+<section class="video-head">
+  <div class="enter" style="--i:0">
+    <h1>{{ job.video.title }}</h1>
+    <div class="video-meta">
+      {% if job.video.uploader %}<span>{{ job.video.uploader }}</span>{% endif %}
+      <span class="mono">{{ "{:,}".format(total) }} comments</span>
+      <a href="{{ job.video.url }}" target="_blank" rel="noopener">Open on YouTube</a>
+    </div>
+  </div>
+  <div class="head-actions enter" style="--i:1">
+    <a class="btn btn-quiet btn-sm" href="/download/{{ job.id }}/all.zip">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>All CSVs
+    </a>
+    <a class="btn btn-primary btn-sm" href="/report/{{ job.id }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>HTML report
+    </a>
+  </div>
 </section>
 
-<section class="cards">
+<section class="metrics" aria-label="Summary">
+  <div class="metric agree enter" style="--i:2">
+    <div class="metric-label">Flagged by at least one model</div>
+    <div class="metric-value">{{ "{:,}".format(ns.flagged) }}</div>
+    <div class="metric-sub">{{ "%.1f"|format(100.0 * ns.flagged / total if total else 0) }}% of comments</div>
+    <div class="metric-bar">
+      <div class="agree-bar grow" style="transform-origin:left" role="img"
+           aria-label="{{ ns.a3 }} flagged by all three models, {{ ns.a2 }} by two, {{ ns.a1 }} by one, {{ ns.a0 }} by none">
+        <span class="a3" style="--n:{{ ns.a3 }};"></span>
+        <span class="a2" style="--n:{{ ns.a2 }};"></span>
+        <span class="a1" style="--n:{{ ns.a1 }};"></span>
+        <span class="a0" style="--n:{{ ns.a0 }};"></span>
+      </div>
+      <div class="agree-key">
+        <span><i class="a3"></i>All 3 <b>{{ ns.a3 }}</b></span>
+        <span><i class="a2"></i>2 of 3 <b>{{ ns.a2 }}</b></span>
+        <span><i class="a1"></i>1 of 3 <b>{{ ns.a1 }}</b></span>
+        <span><i class="a0"></i>None <b>{{ ns.a0 }}</b></span>
+      </div>
+    </div>
+  </div>
   {% for key in models %}
   {% set s = job.summaries[key] %}
-  <div class="card">
-    <div class="card-name">{{ display[key] }}</div>
-    <div class="card-big">{{ s.toxic_count }}</div>
-    <div class="card-sub">toxic · {{ "%.1f"|format(s.toxic_rate) }}% of comments</div>
-    <div class="card-sub">avg toxic prob. {{ "%.2f"|format(s.avg_toxic_prob) }}</div>
-    <a class="btn small" href="/download/{{ job.id }}/{{ key }}.csv">↓ CSV — toxic only</a>
+  <div class="metric enter" style="--i:{{ loop.index + 2 }}">
+    <div class="metric-label">
+      <span>{{ display[key] }}</span>
+      <a class="dl" href="/download/{{ job.id }}/{{ key }}.csv" aria-label="Download {{ display[key] }} CSV" title="Toxic comments, CSV">
+        <svg class="icon"><use href="#i-download"/></svg>
+      </a>
+    </div>
+    <div class="metric-value">{{ "{:,}".format(s.toxic_count) }}</div>
+    <div class="metric-sub">toxic · average score {{ "%.2f"|format(s.avg_toxic_prob) }}</div>
+    <div class="metric-bar">
+      <div class="bar"><div class="bar-fill grow" style="--v:{{ s.toxic_rate / 100 }}; --i:{{ loop.index }}"></div></div>
+      <div class="metric-sub mono" style="margin-top:8px">{{ "%.1f"|format(s.toxic_rate) }}%</div>
+    </div>
   </div>
   {% endfor %}
 </section>
 
-<div class="actions">
-  <a class="btn" href="/download/{{ job.id }}/all.zip">↓ Download all CSVs (.zip)</a>
-  <a class="btn" href="/report/{{ job.id }}">↓ HTML report with charts</a>
-  <a class="btn ghost" href="/">Analyse another video</a>
-</div>
-
 {% if job.use_guard and job.guard_stats %}
 {% set cleared_total = job.guard_stats.tfidf_lr.cleared + job.guard_stats.cnn.cleared + job.guard_stats.bilstm.cleared %}
-<section class="guard">
-  <strong>Emoji guard on.</strong>
-  {% if cleared_total > 0 %}
-  Cleared {{ cleared_total }} flag{{ 's' if cleared_total != 1 else '' }} caused only by hype emoji —
-  TF-IDF {{ job.guard_stats.tfidf_lr.cleared }}, CNN {{ job.guard_stats.cnn.cleared }},
-  BiLSTM {{ job.guard_stats.bilstm.cleared }}.
-  The CSVs below contain only the comments that are still toxic.
-  <details><summary>See the cleared comments</summary>
-  <table class="tbl"><thead><tr><th>User</th><th>Time</th><th>Comment</th><th>Model</th><th>Was</th><th>Why cleared</th></tr></thead>
-  <tbody>
-  {% for r in job.rows %}
-    {% for key in models %}
-    {% set m = r.models[key] %}
-    {% if m.guard_cleared %}
-    <tr><td class="user">{{ r.username }}</td><td class="time">{{ r.time }}</td>
-      <td class="text">{{ r.text }}</td><td>{{ display[key] }}</td>
-      <td>{{ "%.2f"|format(m.toxic_prob) }}</td><td>{{ m.guard_reason }}</td></tr>
-    {% endif %}
-    {% endfor %}
-  {% endfor %}
-  </tbody></table></details>
-  {% else %}
-  No flags were caused only by emoji — nothing was cleared.
-  {% endif %}
+<section class="note enter" style="--i:6">
+  <div class="note-head">
+    <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+    <div>
+      {% if cleared_total > 0 %}
+      <strong>Emoji guard cleared {{ cleared_total }} flag{{ 's' if cleared_total != 1 else '' }}</strong>
+      that came only from hype emoji: TF-IDF {{ job.guard_stats.tfidf_lr.cleared }},
+      CNN {{ job.guard_stats.cnn.cleared }}, BiLSTM {{ job.guard_stats.bilstm.cleared }}.
+      The CSVs list only the comments that are still toxic.
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>See the cleared comments</summary>
+        <ul class="cleared-list">
+        {% for r in job.rows %}{% for key in models %}{% set m = r.models[key] %}{% if m.guard_cleared %}
+          <li>
+            <span class="row-text">{{ r.text }}</span>
+            <span class="pill pill-warn">{{ display[key] }} · <span class="mono">&nbsp;{{ "%.2f"|format(m.toxic_prob) }}</span></span>
+            <span class="why">{{ r.username }} · {{ m.guard_reason }}</span>
+          </li>
+        {% endif %}{% endfor %}{% endfor %}
+        </ul>
+      </details>
+      {% else %}
+      <strong>Emoji guard on.</strong> No flag came only from emoji, so nothing was cleared.
+      {% endif %}
+    </div>
+  </div>
 </section>
 {% elif not job.use_guard %}
-<section class="guard">
-  <strong>Emoji guard off.</strong> These are the raw model flags, including
-  ones caused only by hype emoji. Tick the guard on the home page to clean them.
-  The downloaded HTML report is still built from guard-cleaned comments.
+<section class="note enter" style="--i:6">
+  <div class="note-head">
+    <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+    <div><strong>Emoji guard off.</strong> These are the raw model flags, including ones caused only by hype emoji. The HTML report is still built from guard-cleaned comments.</div>
+  </div>
 </section>
 {% endif %}
 
-<div class="filter">
-  <label><input type="checkbox" id="toxicOnly"> Show toxic comments only</label>
+<div class="comments-head">
+  <h2>Comments</h2>
+  <div class="tools">
+    <div class="tabs" role="tablist" aria-label="Filter comments">
+      <button class="tab" role="tab" aria-selected="true" data-filter="all">All<span class="mono">{{ total }}</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-filter="flagged">Flagged<span class="mono">{{ ns.flagged }}</span></button>
+      {% if job.use_guard %}<button class="tab" role="tab" aria-selected="false" data-filter="cleared">Cleared<span class="mono">{{ ns.cleared }}</span></button>{% endif %}
+    </div>
+    <label class="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="q" placeholder="Search" aria-label="Search comments">
+    </label>
+  </div>
 </div>
 
-<table class="tbl">
-  <thead><tr>
-    <th>User</th><th>Time</th><th>Comment</th>
-    <th>TF-IDF + LR</th><th>CNN</th><th>BiLSTM</th>
-  </tr></thead>
-  <tbody>
+<div class="list" id="list">
+  <div class="list-head" aria-hidden="true">
+    <span>Comment</span>
+    {% for key in models %}<span>{{ display[key] }}</span>{% endfor %}
+  </div>
   {% for r in job.rows %}
-  <tr class="{% if r.models.tfidf_lr.toxic or r.models.cnn.toxic or r.models.bilstm.toxic %}is-toxic{% endif %}"
-      data-toxic="{{ 1 if (r.models.tfidf_lr.toxic or r.models.cnn.toxic or r.models.bilstm.toxic) else 0 }}">
-    <td class="user">{{ r.username }}</td>
-    <td class="time">{{ r.time }}</td>
-    <td class="text">{{ r.text }}</td>
+  {% set n = (1 if r.models.tfidf_lr.toxic else 0) + (1 if r.models.cnn.toxic else 0) + (1 if r.models.bilstm.toxic else 0) %}
+  {% set c = r.models.tfidf_lr.guard_cleared or r.models.cnn.guard_cleared or r.models.bilstm.guard_cleared %}
+  <article class="row{% if loop.index <= 6 %} enter{% endif %}" {% if loop.index <= 6 %}style="--i:{{ loop.index + 6 }}"{% endif %}
+           data-flagged="{{ 1 if n else 0 }}" data-cleared="{{ 1 if c else 0 }}">
+    <div>
+      <div class="row-who">
+        <b>{{ r.username }}</b>
+        {% if r.time %}<span class="mono">{{ r.time }}</span>{% endif %}
+        <span class="agree-dots" title="{{ n }} of 3 models flag this" aria-label="{{ n }} of 3 models flag this">
+          {% for key in models %}<i class="{{ 'on' if r.models[key].toxic }}"></i>{% endfor %}
+        </span>
+      </div>
+      <div class="row-text">{{ r.text }}</div>
+    </div>
+    <div class="verdicts-m">
     {% for key in models %}
     {% set m = r.models[key] %}
-    <td>
-      <span class="prob">{{ "%.2f"|format(m.toxic_prob) }}</span>
+    <div class="verdict{% if m.toxic %} is-bad{% endif %}">
+      <span class="verdict-name">{{ {"tfidf_lr": "TF-IDF", "cnn": "CNN", "bilstm": "BiLSTM"}[key] }}</span>
+      <div class="verdict-top">
+        <span class="score">{{ "%.2f"|format(m.toxic_prob) }}</span>
+        <span class="score-line"><span style="--v:{{ m.toxic_prob }}"></span></span>
+      </div>
       {% if m.guard_cleared %}
-      <span class="badge cleared">cleared</span>
-      <div class="labels">guard: {{ m.guard_reason }}</div>
+        <span class="pill pill-warn" title="{{ m.guard_reason }}">Cleared</span>
+      {% elif m.toxic %}
+        <span class="pill pill-bad">Toxic</span>
+        {% set extra = m.labels | reject('equalto', 'toxic') | list %}
+        {% if extra %}<span class="tags">{% for l in extra %}<span class="tag">{{ l.replace('_', ' ') }}</span>{% endfor %}</span>{% endif %}
       {% else %}
-      <span class="badge {{ 'bad' if m.toxic else 'ok' }}">{{ 'toxic' if m.toxic else 'clean' }}</span>
+        <span class="pill pill-ok">Clean</span>
       {% endif %}
-      {% if m.labels %}<div class="labels">{{ m.labels|join(', ') }}</div>{% endif %}
-    </td>
+    </div>
     {% endfor %}
-  </tr>
+    </div>
+  </article>
   {% endfor %}
-  </tbody>
-</table>
+  <p class="empty" id="empty" hidden>No comments match</p>
+</div>
 
 <script>
-document.getElementById("toxicOnly").addEventListener("change", function (e) {
-  document.querySelectorAll("tbody tr").forEach(function (tr) {
-    tr.style.display = (e.target.checked && tr.dataset.toxic !== "1") ? "none" : "";
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#list .row"));
+  var texts = rows.map(function (r) { return r.textContent.toLowerCase(); });
+  var tabs = document.querySelectorAll(".tab");
+  var filter = "all";
+  var q = document.getElementById("q");
+
+  function apply() {
+    var term = q.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (r, i) {
+      var ok = filter === "all" ||
+               (filter === "flagged" && r.dataset.flagged === "1") ||
+               (filter === "cleared" && r.dataset.cleared === "1");
+      if (ok && term) ok = texts[i].indexOf(term) !== -1;
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.getElementById("empty").hidden = shown > 0;
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      filter = t.dataset.filter;
+      apply();
+    });
   });
-});
+  q.addEventListener("input", apply);
+})();
 </script>
 {% endblock %}
